@@ -1,0 +1,28 @@
+import PlantCard from './PlantCard';
+
+export default function PlantGrid({ plants, cart, onAdd }) {
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+        gap: 16,
+        padding: '0 16px 24px',
+      }}
+    >
+      {plants.map((p, i) => (
+        <div
+          key={p.name + i}
+          className="pc"
+          style={{ animationDelay: `${Math.min(i * 0.03, 0.5)}s` }}
+        >
+          <PlantCard
+            plant={p}
+            qty={cart[p.name]?.quantity || 0}
+            onAdd={onAdd}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
