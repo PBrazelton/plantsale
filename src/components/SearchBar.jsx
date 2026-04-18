@@ -1,25 +1,20 @@
-const btn = {
-  border: 'none',
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-  touchAction: 'manipulation',
-};
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function SearchBar({ value, onChange }) {
   return (
     <div style={{ padding: '18px 16px 6px' }}>
       <div
         style={{
-          background: '#FFFDF5',
-          borderRadius: 8,
-          border: '2px solid #B8A884',
+          background: colors.cardBg,
+          borderRadius: size.radiusLarge,
+          border: `2px solid ${colors.border}`,
           display: 'flex',
           alignItems: 'center',
           padding: '0 16px',
-          boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.06), 2px 2px 0 rgba(0,0,0,0.06)',
+          boxShadow: `inset 0 2px 4px ${colors.blackAlpha(0.06)}, 2px 2px 0 ${colors.blackAlpha(0.06)}`,
         }}
       >
-        <span style={{ fontSize: 20, marginRight: 10, color: '#8B7D6B' }}>
+        <span style={{ fontSize: 20, marginRight: 10, color: colors.textLight }}>
           {'\u{1F50D}'}
         </span>
         <input
@@ -31,10 +26,9 @@ export default function SearchBar({ value, onChange }) {
             border: 'none',
             outline: 'none',
             background: 'transparent',
-            fontFamily: "'Crimson Pro', serif",
-            fontSize: 18,
-            fontStyle: 'italic',
-            color: '#2C2416',
+            fontFamily: fonts.body,
+            fontSize: size.fontLg,
+            color: colors.textDark,
             padding: '16px 0',
             width: '100%',
           }}
@@ -43,10 +37,10 @@ export default function SearchBar({ value, onChange }) {
           <button
             onClick={() => onChange('')}
             style={{
-              ...btn,
-              background: '#C4B896',
-              color: '#594A35',
-              borderRadius: 4,
+              ...btnReset,
+              background: colors.cardShadow,
+              color: colors.textMuted,
+              borderRadius: size.radiusSmall,
               width: 28,
               height: 28,
               fontSize: 14,
@@ -54,7 +48,6 @@ export default function SearchBar({ value, onChange }) {
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              fontFamily: "'DM Sans', sans-serif",
             }}
           >
             {'\u2715'}

@@ -37,6 +37,38 @@ export const COLOR_HEX = {
   'Vivid Red': '#C14B4B',
 };
 
+// --- Filter dimensions ---
+
+export const FILTER_SUN = [
+  { code: 'P', label: 'Full Sun', icon: '\u2600\uFE0F' },
+  { code: 'S', label: 'Part Shade', icon: '\u26C5' },
+  { code: 'W', label: 'Woodland', icon: '\u{1F332}' },
+];
+
+export const FILTER_SOIL = [
+  { code: 'W', label: 'Wet', icon: '\u{1F4A7}' },
+  { code: 'N', label: 'Normal', icon: '\u{1F33F}' },
+  { code: 'D', label: 'Dry', icon: '\u{1F335}' },
+];
+
+export const FILTER_BLOOM = [
+  { code: 'spring', label: 'Spring', icon: '\u{1F338}' },
+  { code: 'summer', label: 'Summer', icon: '\u2600\uFE0F' },
+  { code: 'fall', label: 'Fall', icon: '\u{1F341}' },
+];
+
+export const FILTER_HEIGHT = [
+  { code: 'under1', label: 'Under 1\'', icon: '\u{1F331}' },
+  { code: '1to3', label: '1\' – 3\'', icon: '\u{1F33F}' },
+  { code: '3to6', label: '3\' – 6\'', icon: '\u{1F333}' },
+  { code: 'over6', label: '6\'+', icon: '\u{1FAB5}' },
+];
+
+export const FILTER_COLORS = [
+  'White', 'Yellow', 'Purple', 'Blue', 'Pink', 'Lavender',
+  'Violet', 'Red', 'Green', 'Orange', 'Cream', 'Rose',
+];
+
 export const BLOOM_NON_DISPLAY = [
   'White',
   'Purple',
