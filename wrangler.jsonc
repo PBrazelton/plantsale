@@ -1,8 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "unity-plant-sale",
+  "name": "plantsale",
   "main": "src/api/index.js",
-  "compatibility_date": "2025-04-01",
+  "compatibility_date": "2026-04-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "not_found_handling": "single-page-application"
   }

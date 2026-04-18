@@ -31,6 +31,7 @@ dist-ssr
 # Cloudflare Workers
 .dev.vars
 .dev.vars.*
+!.dev.vars.example
 .wrangler/
 
 # Scraper artifacts (cache, intermediate results)
