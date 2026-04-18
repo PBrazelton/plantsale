@@ -30,3 +30,10 @@ dist-ssr
 
 # Netlify
 .netlify
+
+# Scraper artifacts (cache, intermediate results)
+scripts/_gr-*.json
+
+# Plant images — served from public/ at build time, not tracked in git
+plant-images/
+public/plant-images/
