@@ -4,6 +4,7 @@ import Shop from './pages/Shop';
 import Checkout from './pages/Checkout';
 import Success from './pages/Success';
 import Admin from './pages/Admin';
+import Wizard from './pages/Wizard';
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/success" element={<Success />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/wizard" element={<Wizard />} />
         </Routes>
       </CartProvider>
     </BrowserRouter>
