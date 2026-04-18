@@ -144,6 +144,19 @@ async function main() {
       const filename = `${sanitizeFilename(item.name)}${suffix}.${ext}`;
       const filepath = join(OUTPUT_DIR, filename);
 
+      // Skip if already downloaded
+      if (existsSync(filepath)) {
+        manifest.push({
+          item_name: item.name,
+          item_id: item.id,
+          image_id: imgId,
+          filename,
+          original_url: img.url,
+        });
+        downloaded++;
+        continue;
+      }
+
       process.stdout.write(`  Downloading: ${filename}...`);
       const ok = await downloadImage(img.url, filepath);
 
