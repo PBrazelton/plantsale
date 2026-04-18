@@ -28,8 +28,10 @@ dist-ssr
 .env.local
 .env.production
 
-# Netlify
-.netlify
+# Cloudflare Workers
+.dev.vars
+.dev.vars.*
+.wrangler/
 
 # Scraper artifacts (cache, intermediate results)
 scripts/_gr-*.json
