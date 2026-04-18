@@ -20,10 +20,11 @@ Church fundraiser native plant storefront.
 - `scripts/seed-catalog.mjs` — Square export → Supabase
 
 ## Design
-- Fonts: Amatic SC (display), Crimson Pro (body)
+- Fonts: Amatic SC (display headings only), DM Sans or similar clean sans-serif (body, buttons, tags, prices)
 - Colors: chalkboard green (#1E2A1A), kraft (#D8CCAF), gold accent (#C4A96A), forest green buttons (#3B5D2E)
 - All touch targets 48px+, body text 15px+
 - Mobile-first, single-column on phone, 2-col on tablet+
+- See `.impeccable.md` for full design context and principles
 
 ## Port
 - Dev server: 5177 (pinned via vite.config.js strictPort)
