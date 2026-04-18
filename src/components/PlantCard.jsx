@@ -1,57 +1,96 @@
+import { useMemo } from 'react';
 import Tag from './Tag';
+import CompanionCard from './CompanionCard';
 import { expandBloom, expandSoil, getColorDot, parseCommonName, parseBotanicalName, isPollinator } from '../lib/helpers';
+import { getCompanions } from '../lib/plantScoring';
 import { BLOOM_NON_DISPLAY } from '../lib/constants';
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
-const btn = {
-  border: 'none',
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-  touchAction: 'manipulation',
-};
-
-export default function PlantCard({ plant, qty, onAdd }) {
+export default function PlantCard({ plant, qty, onAdd, expanded, onExpand, catalog, cart }) {
   const col = getColorDot(plant.color);
   const common = parseCommonName(plant.name);
   const botan = parseBotanicalName(plant.name);
   const bee = isPollinator(plant.name);
 
+  const companions = useMemo(() => {
+    if (!expanded || !catalog) return [];
+    return getCompanions(plant, catalog, cart || {}, 4);
+  }, [expanded, plant, catalog, cart]);
+
+  function handleCardClick(e) {
+    // Don't toggle if clicking a button
+    if (e.target.closest('button')) return;
+    onExpand?.();
+  }
+
   return (
     <div
+      onClick={handleCardClick}
       style={{
-        background: '#FFFDF5',
-        borderRadius: 4,
+        background: colors.cardBg,
+        borderRadius: size.radiusSmall,
         border: 'none',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        boxShadow: '2px 3px 0 #C4B896, 0 4px 12px rgba(60,45,20,0.12)',
+        boxShadow: `2px 3px 0 ${colors.cardShadow}, 0 4px 12px rgba(60,45,20,0.12)`,
         overflow: 'hidden',
-        transform: 'rotate(-0.3deg)',
+        transform: expanded ? 'rotate(0deg)' : 'rotate(-0.3deg)',
         transition: 'transform 0.15s',
+        cursor: 'pointer',
       }}
     >
-      {/* Seed-packet top band */}
-      <div
-        style={{
-          background: col
-            ? `linear-gradient(135deg, ${col}CC, ${col})`
-            : 'linear-gradient(135deg, #8B9B6E, #6E8B58)',
-          height: 8,
-          position: 'relative',
-        }}
-      >
+      {/* Plant image */}
+      {plant.image_url ? (
+        <div style={{ position: 'relative', overflow: 'hidden' }}>
+          <img
+            src={plant.image_url}
+            alt={common}
+            loading="lazy"
+            style={{
+              width: '100%',
+              height: expanded ? 220 : 180,
+              objectFit: 'cover',
+              display: 'block',
+              transition: 'height 0.2s',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 4,
+              background: col
+                ? `linear-gradient(135deg, ${col}CC, ${col})`
+                : 'linear-gradient(135deg, #8B9B6E, #6E8B58)',
+            }}
+          />
+        </div>
+      ) : (
         <div
           style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            height: 3,
-            background:
-              'repeating-linear-gradient(90deg, transparent 0, transparent 8px, rgba(255,255,255,0.15) 8px, rgba(255,255,255,0.15) 9px)',
+            background: col
+              ? `linear-gradient(135deg, ${col}CC, ${col})`
+              : 'linear-gradient(135deg, #8B9B6E, #6E8B58)',
+            height: 8,
+            position: 'relative',
           }}
-        />
-      </div>
+        >
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 3,
+              background:
+                'repeating-linear-gradient(90deg, transparent 0, transparent 8px, rgba(255,255,255,0.15) 8px, rgba(255,255,255,0.15) 9px)',
+            }}
+          />
+        </div>
+      )}
 
       <div
         style={{
@@ -60,8 +99,7 @@ export default function PlantCard({ plant, qty, onAdd }) {
           flexDirection: 'column',
           gap: 6,
           flex: 1,
-          backgroundImage:
-            'linear-gradient(rgba(139,125,107,0.03) 1px, transparent 1px)',
+          backgroundImage: `linear-gradient(${colors.blackAlpha(0.015)} 1px, transparent 1px)`,
           backgroundSize: '100% 24px',
         }}
       >
@@ -77,16 +115,16 @@ export default function PlantCard({ plant, qty, onAdd }) {
           {plant.is_jumbo && (
             <span
               style={{
-                background: '#3B5D2E',
+                background: colors.badgeJumbo,
                 color: '#D4C99A',
-                fontSize: 13,
+                fontSize: 11,
                 fontWeight: 700,
-                fontFamily: "'Amatic SC', cursive",
-                padding: '2px 12px',
+                fontFamily: fonts.body,
+                padding: '3px 10px',
                 borderRadius: 3,
-                letterSpacing: '0.08em',
+                letterSpacing: '0.06em',
                 textTransform: 'uppercase',
-                boxShadow: '1px 1px 0 rgba(0,0,0,0.15)',
+                boxShadow: `1px 1px 0 ${colors.blackAlpha(0.15)}`,
               }}
             >
               Jumbo
@@ -95,14 +133,14 @@ export default function PlantCard({ plant, qty, onAdd }) {
           {bee && (
             <span
               style={{
-                background: '#B8962E',
+                background: colors.badgePollinator,
                 color: '#FFF8E7',
-                fontSize: 13,
+                fontSize: 11,
                 fontWeight: 700,
-                fontFamily: "'Amatic SC', cursive",
-                padding: '2px 12px',
+                fontFamily: fonts.body,
+                padding: '3px 10px',
                 borderRadius: 3,
-                boxShadow: '1px 1px 0 rgba(0,0,0,0.15)',
+                boxShadow: `1px 1px 0 ${colors.blackAlpha(0.15)}`,
               }}
             >
               {'\u{1F41D}'} Pollinator
@@ -114,20 +152,20 @@ export default function PlantCard({ plant, qty, onAdd }) {
         <div>
           <div
             style={{
-              fontFamily: "'Amatic SC', cursive",
-              fontSize: 28,
+              fontFamily: fonts.body,
+              fontSize: size.fontXl,
               fontWeight: 700,
-              color: '#2C2416',
-              lineHeight: 1.1,
+              color: colors.textDark,
+              lineHeight: 1.2,
             }}
           >
             {common}
           </div>
           <div
             style={{
-              fontFamily: "'Crimson Pro', serif",
-              fontSize: 14,
-              color: '#8B7D6B',
+              fontFamily: fonts.botanical,
+              fontSize: size.fontSm,
+              color: colors.textLight,
               fontStyle: 'italic',
               marginTop: 3,
               letterSpacing: '0.02em',
@@ -178,6 +216,23 @@ export default function PlantCard({ plant, qty, onAdd }) {
           {plant.soil && <Tag icon={'\u{1F4A7}'} text={expandSoil(plant.soil)} />}
         </div>
 
+        {/* Description (expanded only) */}
+        {expanded && plant.description && (
+          <div
+            style={{
+              fontFamily: fonts.body,
+              fontSize: size.fontSm,
+              color: colors.textMuted,
+              lineHeight: 1.5,
+              marginTop: 8,
+              padding: '10px 0',
+              borderTop: `1px dashed ${colors.borderLight}`,
+            }}
+          >
+            {plant.description}
+          </div>
+        )}
+
         {/* Price row */}
         <div
           style={{
@@ -186,16 +241,15 @@ export default function PlantCard({ plant, qty, onAdd }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             paddingTop: 14,
-            borderTop: '2px dashed #D6CBAF',
+            borderTop: `2px dashed ${colors.borderLight}`,
           }}
         >
           <span
             style={{
-              fontFamily: "'Amatic SC', cursive",
-              fontSize: 34,
+              fontFamily: fonts.body,
+              fontSize: size.font2xl,
               fontWeight: 700,
-              color: '#3B5D2E',
-              textShadow: '1px 1px 0 rgba(59,93,46,0.1)',
+              color: colors.textGreenPrice,
             }}
           >
             ${plant.price.toFixed(2)}
@@ -205,31 +259,30 @@ export default function PlantCard({ plant, qty, onAdd }) {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                background: '#3B5D2E',
-                borderRadius: 6,
+                background: colors.forest,
+                borderRadius: size.radius,
                 overflow: 'hidden',
-                boxShadow: '2px 2px 0 rgba(0,0,0,0.15)',
+                boxShadow: `2px 2px 0 ${colors.blackAlpha(0.15)}`,
               }}
             >
               <button
                 onClick={() => onAdd(plant, -1)}
                 style={{
-                  ...btn,
+                  ...btnReset,
                   background: 'transparent',
                   color: '#D4C99A',
-                  width: 50,
-                  height: 50,
+                  width: size.buttonHeight,
+                  height: size.buttonHeight,
                   fontSize: 24,
-                  fontFamily: "'DM Sans', sans-serif",
                 }}
               >
                 {'\u2212'}
               </button>
               <span
                 style={{
-                  color: '#F0EBE0',
-                  fontFamily: "'Amatic SC', cursive",
-                  fontSize: 28,
+                  color: colors.textCream,
+                  fontFamily: fonts.body,
+                  fontSize: size.fontXl,
                   fontWeight: 700,
                   minWidth: 28,
                   textAlign: 'center',
@@ -240,13 +293,12 @@ export default function PlantCard({ plant, qty, onAdd }) {
               <button
                 onClick={() => onAdd(plant, 1)}
                 style={{
-                  ...btn,
+                  ...btnReset,
                   background: 'transparent',
                   color: '#D4C99A',
-                  width: 50,
-                  height: 50,
+                  width: size.buttonHeight,
+                  height: size.buttonHeight,
                   fontSize: 24,
-                  fontFamily: "'DM Sans', sans-serif",
                 }}
               >
                 +
@@ -256,34 +308,60 @@ export default function PlantCard({ plant, qty, onAdd }) {
             <button
               onClick={() => onAdd(plant, 1)}
               style={{
-                ...btn,
-                background: '#3B5D2E',
-                color: '#F0EBE0',
+                ...btnReset,
+                background: colors.forest,
+                color: colors.textCream,
                 padding: '13px 24px',
-                borderRadius: 6,
-                fontFamily: "'Amatic SC', cursive",
-                fontSize: 22,
+                borderRadius: size.radius,
+                fontSize: size.fontMd,
                 fontWeight: 700,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 8,
-                boxShadow: '2px 2px 0 rgba(0,0,0,0.15)',
-                letterSpacing: '0.03em',
+                gap: 6,
+                boxShadow: `2px 2px 0 ${colors.blackAlpha(0.15)}`,
               }}
             >
-              <span
-                style={{
-                  fontSize: 18,
-                  fontFamily: "'DM Sans', sans-serif",
-                  fontWeight: 700,
-                }}
-              >
-                +
-              </span>{' '}
-              Add to Cart
+              + Add to Cart
             </button>
           )}
         </div>
+
+        {/* Companion recommendations (expanded only) */}
+        {expanded && companions.length > 0 && (
+          <div style={{ marginTop: 14 }}>
+            <div
+              style={{
+                fontFamily: fonts.body,
+                fontSize: size.fontXs,
+                fontWeight: 600,
+                color: colors.textLight,
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                marginBottom: 8,
+              }}
+            >
+              Goes well with
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                overflowX: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                paddingBottom: 4,
+              }}
+            >
+              {companions.map((c) => (
+                <CompanionCard
+                  key={c.plant.id}
+                  plant={c.plant}
+                  reason={c.reason}
+                  onAdd={onAdd}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

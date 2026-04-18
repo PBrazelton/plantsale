@@ -1,9 +1,4 @@
-const btn = {
-  border: 'none',
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-  touchAction: 'manipulation',
-};
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function CartDrawer({ items, onAdd }) {
   return (
@@ -16,26 +11,25 @@ export default function CartDrawer({ items, onAdd }) {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '10px 0',
-            borderBottom: '1px dashed rgba(196,169,106,0.2)',
+            borderBottom: `1px dashed ${colors.goldAlpha(0.2)}`,
           }}
         >
           <div style={{ flex: 1, marginRight: 12 }}>
             <div
               style={{
-                fontFamily: "'Amatic SC', cursive",
-                fontSize: 22,
-                fontWeight: 700,
-                color: '#F0EBE0',
+                fontFamily: fonts.body,
+                fontSize: size.fontMd,
+                fontWeight: 600,
+                color: colors.textCream,
               }}
             >
               {item.commonName || item.name.split('(')[0].trim()}
             </div>
             <div
               style={{
-                fontFamily: "'Crimson Pro', serif",
-                fontSize: 13,
-                color: 'rgba(240,235,224,0.4)',
-                fontStyle: 'italic',
+                fontFamily: fonts.body,
+                fontSize: size.fontXs,
+                color: colors.creamAlpha(0.4),
               }}
             >
               ${item.price.toFixed(2)} each
@@ -46,31 +40,30 @@ export default function CartDrawer({ items, onAdd }) {
               display: 'flex',
               alignItems: 'center',
               background: 'rgba(59,93,46,0.5)',
-              borderRadius: 4,
+              borderRadius: size.radiusSmall,
               overflow: 'hidden',
-              border: '1px solid rgba(196,169,106,0.2)',
+              border: `1px solid ${colors.goldAlpha(0.2)}`,
             }}
           >
             <button
               onClick={() => onAdd(item, -1)}
               style={{
-                ...btn,
+                ...btnReset,
                 background: 'transparent',
                 color: '#D4C99A',
                 width: 42,
                 height: 38,
                 fontSize: 20,
-                fontFamily: "'DM Sans', sans-serif",
               }}
             >
               {'\u2212'}
             </button>
             <span
               style={{
-                color: '#C4A96A',
-                fontSize: 22,
+                color: colors.textGold,
+                fontSize: size.fontMd,
                 fontWeight: 700,
-                fontFamily: "'Amatic SC', cursive",
+                fontFamily: fonts.body,
                 minWidth: 24,
                 textAlign: 'center',
               }}
@@ -80,13 +73,12 @@ export default function CartDrawer({ items, onAdd }) {
             <button
               onClick={() => onAdd(item, 1)}
               style={{
-                ...btn,
+                ...btnReset,
                 background: 'transparent',
                 color: '#D4C99A',
                 width: 42,
                 height: 38,
                 fontSize: 20,
-                fontFamily: "'DM Sans', sans-serif",
               }}
             >
               +
@@ -94,10 +86,10 @@ export default function CartDrawer({ items, onAdd }) {
           </div>
           <div
             style={{
-              fontFamily: "'Amatic SC', cursive",
-              fontSize: 24,
+              fontFamily: fonts.body,
+              fontSize: size.fontLg,
               fontWeight: 700,
-              color: '#C4A96A',
+              color: colors.textGold,
               minWidth: 65,
               textAlign: 'right',
             }}

@@ -1,21 +1,23 @@
+import { fonts, colors, size } from '../lib/tokens';
+
 export default function Tag({ icon, text }) {
   return (
     <span
       style={{
-        fontFamily: "'Crimson Pro', serif",
-        fontSize: 13,
-        color: '#594A35',
-        background: '#EDE5D4',
+        fontFamily: fonts.body,
+        fontSize: size.fontXs,
+        color: colors.textMuted,
+        background: colors.tagBg,
         padding: '4px 10px',
-        borderRadius: 6,
+        borderRadius: size.radius,
         whiteSpace: 'nowrap',
         lineHeight: 1.3,
-        border: '1px solid #D6CBAF',
+        border: `1px solid ${colors.tagBorder}`,
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,
         boxShadow:
-          'inset 0 -1px 0 rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.5)',
+          `inset 0 -1px 0 ${colors.blackAlpha(0.04)}, inset 0 1px 0 rgba(255,255,255,0.5)`,
       }}
     >
       {typeof icon === 'string' ? (

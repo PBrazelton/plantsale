@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function Admin() {
   const [email, setEmail] = useState('');
@@ -27,11 +28,11 @@ export default function Admin() {
   const inputStyle = {
     width: '100%',
     padding: '14px 16px',
-    border: '2px solid #B8A884',
-    borderRadius: 6,
-    fontFamily: "'Crimson Pro', serif",
-    fontSize: 16,
-    background: '#FFFDF5',
+    border: `2px solid ${colors.border}`,
+    borderRadius: size.radius,
+    fontFamily: fonts.body,
+    fontSize: size.fontMd,
+    background: colors.cardBg,
     outline: 'none',
   };
 
@@ -40,7 +41,7 @@ export default function Admin() {
       <div
         style={{
           minHeight: '100vh',
-          background: '#D8CCAF',
+          background: colors.kraft,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -50,19 +51,19 @@ export default function Admin() {
         <form
           onSubmit={handleLogin}
           style={{
-            background: '#FFFDF5',
+            background: colors.cardBg,
             padding: 32,
-            borderRadius: 8,
-            border: '2px solid #B8A884',
+            borderRadius: size.radiusLarge,
+            border: `2px solid ${colors.border}`,
             width: '100%',
             maxWidth: 400,
           }}
         >
           <h1
             style={{
-              fontFamily: "'Amatic SC', cursive",
+              fontFamily: fonts.display,
               fontSize: 36,
-              color: '#2C2416',
+              color: colors.textDark,
               margin: '0 0 24px',
               textAlign: 'center',
             }}
@@ -70,39 +71,23 @@ export default function Admin() {
             Admin Login
           </h1>
           {error && (
-            <div style={{ color: '#C14B4B', marginBottom: 12, fontSize: 14 }}>
+            <div style={{ color: colors.error, marginBottom: 12, fontSize: size.fontSm, fontFamily: fonts.body }}>
               {error}
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={inputStyle}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={inputStyle}
-            />
+            <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required style={inputStyle} />
+            <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={inputStyle} />
             <button
               type="submit"
               style={{
-                background: '#3B5D2E',
-                color: '#F0EBE0',
-                border: 'none',
+                ...btnReset,
+                background: colors.forest,
+                color: colors.textCream,
                 padding: '14px',
-                borderRadius: 6,
-                fontFamily: "'Amatic SC', cursive",
-                fontSize: 22,
+                borderRadius: size.radius,
+                fontSize: size.fontMd,
                 fontWeight: 700,
-                cursor: 'pointer',
               }}
             >
               Log In
@@ -117,22 +102,22 @@ export default function Admin() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#D8CCAF',
+        background: colors.kraft,
         padding: 20,
-        fontFamily: "'Crimson Pro', serif",
+        fontFamily: fonts.body,
       }}
     >
       <h1
         style={{
-          fontFamily: "'Amatic SC', cursive",
-          fontSize: 42,
-          color: '#2C2416',
+          fontFamily: fonts.display,
+          fontSize: size.font4xl,
+          color: colors.textDark,
           margin: '0 0 24px',
         }}
       >
         Admin Dashboard
       </h1>
-      <p style={{ color: '#594A35', fontStyle: 'italic' }}>
+      <p style={{ color: colors.textMuted, fontStyle: 'italic' }}>
         Order management and inventory controls coming soon.
       </p>
     </div>

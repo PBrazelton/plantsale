@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function Checkout() {
   const { cartItems, cartTotal, cartCount } = useCart();
@@ -12,23 +13,21 @@ export default function Checkout() {
 
   if (cartCount === 0) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', fontFamily: "'Crimson Pro', serif" }}>
-        <h2 style={{ fontFamily: "'Amatic SC', cursive", fontSize: 36, color: '#2C2416' }}>
+      <div style={{ padding: 40, textAlign: 'center', fontFamily: fonts.body }}>
+        <h2 style={{ fontFamily: fonts.display, fontSize: 36, color: colors.textDark }}>
           Your cart is empty
         </h2>
         <button
           onClick={() => navigate('/')}
           style={{
+            ...btnReset,
             marginTop: 20,
-            background: '#3B5D2E',
-            color: '#F0EBE0',
-            border: 'none',
+            background: colors.forest,
+            color: colors.textCream,
             padding: '14px 28px',
-            borderRadius: 6,
-            fontFamily: "'Amatic SC', cursive",
-            fontSize: 22,
+            borderRadius: size.radius,
+            fontSize: size.fontMd,
             fontWeight: 700,
-            cursor: 'pointer',
           }}
         >
           Back to Shop
@@ -69,11 +68,11 @@ export default function Checkout() {
   const inputStyle = {
     width: '100%',
     padding: '14px 16px',
-    border: '2px solid #B8A884',
-    borderRadius: 6,
-    fontFamily: "'Crimson Pro', serif",
-    fontSize: 16,
-    background: '#FFFDF5',
+    border: `2px solid ${colors.border}`,
+    borderRadius: size.radius,
+    fontFamily: fonts.body,
+    fontSize: size.fontMd,
+    background: colors.cardBg,
     outline: 'none',
   };
 
@@ -81,20 +80,18 @@ export default function Checkout() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#D8CCAF',
-        fontFamily: "'Crimson Pro', serif",
+        background: colors.kraft,
+        fontFamily: fonts.body,
         padding: '20px 16px',
       }}
     >
       <button
         onClick={() => navigate('/')}
         style={{
+          ...btnReset,
           background: 'none',
-          border: 'none',
-          fontFamily: "'Amatic SC', cursive",
-          fontSize: 20,
-          color: '#594A35',
-          cursor: 'pointer',
+          fontSize: size.fontMd,
+          color: colors.textMuted,
           marginBottom: 20,
         }}
       >
@@ -103,23 +100,22 @@ export default function Checkout() {
 
       <h1
         style={{
-          fontFamily: "'Amatic SC', cursive",
-          fontSize: 42,
-          color: '#2C2416',
+          fontFamily: fonts.display,
+          fontSize: size.font4xl,
+          color: colors.textDark,
           margin: '0 0 24px',
         }}
       >
         Checkout
       </h1>
 
-      {/* Cart summary */}
       <div
         style={{
-          background: '#FFFDF5',
-          borderRadius: 8,
+          background: colors.cardBg,
+          borderRadius: size.radiusLarge,
           padding: 20,
           marginBottom: 24,
-          border: '2px solid #B8A884',
+          border: `2px solid ${colors.border}`,
         }}
       >
         {cartItems.map((item) => (
@@ -129,7 +125,7 @@ export default function Checkout() {
               display: 'flex',
               justifyContent: 'space-between',
               padding: '8px 0',
-              borderBottom: '1px dashed #D6CBAF',
+              borderBottom: `1px dashed ${colors.borderLight}`,
             }}
           >
             <span>
@@ -145,10 +141,9 @@ export default function Checkout() {
             display: 'flex',
             justifyContent: 'space-between',
             paddingTop: 12,
-            fontFamily: "'Amatic SC', cursive",
-            fontSize: 28,
+            fontSize: size.fontXl,
             fontWeight: 700,
-            color: '#3B5D2E',
+            color: colors.textGreenPrice,
           }}
         >
           <span>Total</span>
@@ -156,49 +151,27 @@ export default function Checkout() {
         </div>
       </div>
 
-      {/* Customer info form */}
       <form onSubmit={handleSubmit}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
-          <input
-            type="text"
-            placeholder="Your name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            style={inputStyle}
-          />
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={inputStyle}
-          />
-          <input
-            type="tel"
-            placeholder="Phone number"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            style={inputStyle}
-          />
+          <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required style={inputStyle} />
+          <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required style={inputStyle} />
+          <input type="tel" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
         </div>
         <button
           type="submit"
           disabled={loading}
           style={{
+            ...btnReset,
             width: '100%',
-            background: 'linear-gradient(135deg, #C4A96A, #B8962E)',
-            color: '#1E2A1A',
-            border: 'none',
+            background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldDark})`,
+            color: colors.chalkboard,
             padding: '16px',
-            borderRadius: 6,
-            fontFamily: "'Amatic SC', cursive",
-            fontSize: 26,
+            borderRadius: size.radius,
+            fontSize: size.fontLg,
             fontWeight: 700,
             cursor: loading ? 'wait' : 'pointer',
             opacity: loading ? 0.7 : 1,
-            letterSpacing: '0.05em',
+            letterSpacing: '0.03em',
           }}
         >
           {loading ? 'Processing...' : 'Pay Now'}

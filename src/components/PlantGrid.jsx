@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import PlantCard from './PlantCard';
 
-export default function PlantGrid({ plants, cart, onAdd }) {
+export default function PlantGrid({ plants, cart, onAdd, catalog }) {
+  const [expandedId, setExpandedId] = useState(null);
+
   return (
     <div
       style={{
@@ -20,6 +23,10 @@ export default function PlantGrid({ plants, cart, onAdd }) {
             plant={p}
             qty={cart[p.name]?.quantity || 0}
             onAdd={onAdd}
+            expanded={expandedId === p.id}
+            onExpand={() => setExpandedId(expandedId === p.id ? null : p.id)}
+            catalog={catalog}
+            cart={cart}
           />
         </div>
       ))}

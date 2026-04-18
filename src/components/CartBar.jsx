@@ -2,28 +2,19 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import CartDrawer from './CartDrawer';
-
-const btn = {
-  border: 'none',
-  cursor: 'pointer',
-  WebkitTapHighlightColor: 'transparent',
-  touchAction: 'manipulation',
-};
+import CartRecommendations from './CartRecommendations';
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 const noiseTexture = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E")`;
 
-export default function CartBar() {
+export default function CartBar({ catalog }) {
   const [showCart, setShowCart] = useState(false);
   const { cart, cartItems, cartCount, cartTotal, addToCart } = useCart();
   const navigate = useNavigate();
 
   if (cartCount === 0) return null;
 
-  // Build items with the shape CartDrawer expects, adding back plant-like props for onAdd
-  const drawerItems = cartItems.map((item) => ({
-    ...item,
-    // CartDrawer's onAdd passes the item back, so we need name and price on it
-  }));
+  const drawerItems = cartItems.map((item) => ({ ...item }));
 
   return (
     <div
@@ -33,18 +24,21 @@ export default function CartBar() {
         left: 0,
         right: 0,
         zIndex: 100,
-        background: '#1E2A1A',
-        borderTop: '5px solid #C4A96A',
-        boxShadow: '0 -4px 20px rgba(0,0,0,0.4)',
+        background: colors.chalkboard,
+        borderTop: `5px solid ${colors.gold}`,
+        boxShadow: `0 -4px 20px ${colors.blackAlpha(0.4)}`,
         backgroundImage: noiseTexture,
       }}
     >
       {showCart && <CartDrawer items={drawerItems} onAdd={addToCart} />}
+      {showCart && catalog && (
+        <CartRecommendations catalog={catalog} onAdd={addToCart} />
+      )}
 
       <button
         onClick={() => setShowCart(!showCart)}
         style={{
-          ...btn,
+          ...btnReset,
           width: '100%',
           display: 'flex',
           alignItems: 'center',
@@ -56,28 +50,28 @@ export default function CartBar() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div
             style={{
-              background: 'linear-gradient(135deg, #C4A96A, #B8962E)',
-              color: '#1E2A1A',
-              borderRadius: 4,
+              background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldDark})`,
+              color: colors.chalkboard,
+              borderRadius: size.radiusSmall,
               width: 38,
               height: 38,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontFamily: "'Amatic SC', cursive",
-              fontSize: 22,
+              fontFamily: fonts.body,
+              fontSize: size.fontMd,
               fontWeight: 700,
-              boxShadow: '2px 2px 0 rgba(0,0,0,0.2)',
+              boxShadow: `2px 2px 0 ${colors.blackAlpha(0.2)}`,
             }}
           >
             {cartCount}
           </div>
           <span
             style={{
-              fontFamily: "'Amatic SC', cursive",
-              fontSize: 22,
-              fontWeight: 700,
-              color: '#F0EBE0',
+              fontFamily: fonts.body,
+              fontSize: size.fontMd,
+              fontWeight: 600,
+              color: colors.textCream,
             }}
           >
             {showCart ? 'Hide Cart' : 'View Cart'}
@@ -85,11 +79,11 @@ export default function CartBar() {
         </div>
         <span
           style={{
-            fontFamily: "'Amatic SC', cursive",
-            fontSize: 30,
+            fontFamily: fonts.body,
+            fontSize: size.fontXl,
             fontWeight: 700,
-            color: '#C4A96A',
-            textShadow: '0 0 10px rgba(196,169,106,0.2)',
+            color: colors.textGold,
+            textShadow: `0 0 10px ${colors.goldAlpha(0.2)}`,
           }}
         >
           ${cartTotal.toFixed(2)}
@@ -101,17 +95,16 @@ export default function CartBar() {
           <button
             onClick={() => navigate('/checkout')}
             style={{
-              ...btn,
+              ...btnReset,
               width: '100%',
-              background: 'linear-gradient(135deg, #C4A96A, #B8962E)',
-              color: '#1E2A1A',
+              background: `linear-gradient(135deg, ${colors.gold}, ${colors.goldDark})`,
+              color: colors.chalkboard,
               padding: '16px',
-              borderRadius: 6,
-              fontFamily: "'Amatic SC', cursive",
-              fontSize: 24,
+              borderRadius: size.radius,
+              fontSize: size.fontLg,
               fontWeight: 700,
-              letterSpacing: '0.05em',
-              boxShadow: '2px 2px 0 rgba(0,0,0,0.2)',
+              letterSpacing: '0.03em',
+              boxShadow: `2px 2px 0 ${colors.blackAlpha(0.2)}`,
             }}
           >
             Checkout

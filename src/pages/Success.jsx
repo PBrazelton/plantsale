@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function Success() {
   const [params] = useSearchParams();
@@ -18,44 +19,42 @@ export default function Success() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#D8CCAF',
+        background: colors.kraft,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 40,
         textAlign: 'center',
-        fontFamily: "'Crimson Pro', serif",
+        fontFamily: fonts.body,
       }}
     >
       <div style={{ fontSize: 64, marginBottom: 20 }}>{'\u{1F331}'}</div>
       <h1
         style={{
-          fontFamily: "'Amatic SC', cursive",
+          fontFamily: fonts.display,
           fontSize: 48,
-          color: '#2C2416',
+          color: colors.textDark,
           margin: '0 0 16px',
         }}
       >
         Thank You!
       </h1>
-      <p style={{ fontSize: 18, color: '#594A35', maxWidth: 400, lineHeight: 1.6 }}>
+      <p style={{ fontSize: size.fontLg, color: colors.textMuted, maxWidth: 400, lineHeight: 1.6 }}>
         Your order has been placed. You&apos;ll receive a confirmation email shortly
         with pickup details.
       </p>
       <button
         onClick={() => navigate('/')}
         style={{
+          ...btnReset,
           marginTop: 30,
-          background: '#3B5D2E',
-          color: '#F0EBE0',
-          border: 'none',
+          background: colors.forest,
+          color: colors.textCream,
           padding: '14px 28px',
-          borderRadius: 6,
-          fontFamily: "'Amatic SC', cursive",
-          fontSize: 22,
+          borderRadius: size.radius,
+          fontSize: size.fontMd,
           fontWeight: 700,
-          cursor: 'pointer',
         }}
       >
         Back to Shop
