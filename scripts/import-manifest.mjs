@@ -68,12 +68,11 @@ async function main() {
     let success = false;
     for (let attempt = 0; attempt < 3 && !success; attempt++) {
       if (attempt > 0) await new Promise(r => setTimeout(r, 1000 * attempt));
+      // Only set image_filename here. image_url is populated by
+      // scripts/upload-images-to-storage.mjs (Supabase Storage CDN URL).
       const { error: updateError } = await supabase
         .from('plants')
-        .update({
-          image_filename: entry.filename,
-          image_url: `/plant-images/${entry.filename}`,
-        })
+        .update({ image_filename: entry.filename })
         .eq('id', plant.id);
 
       if (updateError) {
