@@ -20,13 +20,14 @@ create or replace function is_platform_admin() returns boolean
   language sql
   stable
   security definer
-  set search_path = public
+  set search_path = pg_catalog, public
 as $$
   select exists (
     select 1 from platform_admins where user_id = auth.uid()
   );
 $$;
 
+revoke execute on function is_platform_admin() from public;
 grant execute on function is_platform_admin() to anon, authenticated;
 
 -- Returns true if the caller is a member of the given site. Optionally
@@ -38,7 +39,7 @@ create or replace function is_site_member(
   language sql
   stable
   security definer
-  set search_path = public
+  set search_path = pg_catalog, public
 as $$
   select exists (
     select 1 from site_members
@@ -48,6 +49,7 @@ as $$
   );
 $$;
 
+revoke execute on function is_site_member(uuid, text[]) from public;
 grant execute on function is_site_member(uuid, text[]) to anon, authenticated;
 
 -- Convenience predicate used in many storefront-read policies.
@@ -59,6 +61,7 @@ as $$
   select status in ('preview', 'open', 'closed', 'fulfilling');
 $$;
 
+revoke execute on function sale_is_public(text) from public;
 grant execute on function sale_is_public(text) to anon, authenticated;
 
 
@@ -296,11 +299,11 @@ grant select, update on orders to authenticated;
 create policy order_items_member_select on order_items for select
   using (is_site_member(site_id) or is_platform_admin());
 
-create policy order_items_admin_update on order_items for update
-  using (is_site_member(site_id, array['owner', 'admin']) or is_platform_admin())
-  with check (is_site_member(site_id, array['owner', 'admin']) or is_platform_admin());
+-- No UPDATE policy on order_items: snapshots are immutable. If a line
+-- item needs to change, the admin adjusts total_cents and notes on the
+-- parent order and leaves the historical item alone.
 
-grant select, update on order_items to authenticated;
+grant select on order_items to authenticated;
 
 
 -- =============================================================
@@ -347,6 +350,32 @@ $$;
 create trigger orders_insert_guard
   before insert on orders
   for each row execute function order_insert_guard();
+
+
+-- Freezes financial / tenancy fields on orders. Admins can update status
+-- (fulfilled, cancelled, refunded), customer contact details, and notes
+-- via the orders_admin_update policy, but sale_id/site_id/total_cents/
+-- item_count/platform_fee_cents are set once at insert and never change.
+-- Refunds are a status change, not a totals edit.
+create or replace function orders_freeze_immutable_fields()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.sale_id is distinct from old.sale_id
+     or new.site_id is distinct from old.site_id
+     or new.total_cents is distinct from old.total_cents
+     or new.item_count is distinct from old.item_count
+     or new.platform_fee_cents is distinct from old.platform_fee_cents then
+    raise exception 'Cannot modify financial or tenancy fields on an existing order';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger orders_freeze_immutable
+  before update on orders
+  for each row execute function orders_freeze_immutable_fields();
 
 
 -- Validates sale status transitions. Archived is terminal.
@@ -401,19 +430,19 @@ create or replace function sale_transition(
 ) returns sales
   language plpgsql
   security definer
-  set search_path = public
+  set search_path = pg_catalog, public
 as $$
 declare
   v_site_id uuid;
   v_sale sales;
 begin
   select site_id into v_site_id from sales where id = target_sale_id;
-  if v_site_id is null then
-    raise exception 'Sale not found';
-  end if;
 
-  if not (is_site_member(v_site_id, array['owner', 'admin']) or is_platform_admin()) then
-    raise exception 'Permission denied';
+  -- Collapse "not found" and "permission denied" into one message so
+  -- attackers can't use a UUID-probe side-channel to enumerate sales.
+  if v_site_id is null
+     or not (is_site_member(v_site_id, array['owner', 'admin']) or is_platform_admin()) then
+    raise exception 'Sale not found or access denied';
   end if;
 
   update sales set status = target_status
@@ -424,6 +453,7 @@ begin
 end;
 $$;
 
+revoke execute on function sale_transition(uuid, text) from public;
 grant execute on function sale_transition(uuid, text) to authenticated;
 
 
@@ -437,7 +467,7 @@ create or replace function create_site(
 ) returns sites
   language plpgsql
   security definer
-  set search_path = public
+  set search_path = pg_catalog, public
 as $$
 declare
   v_user_id uuid := auth.uid();
@@ -458,6 +488,7 @@ begin
 end;
 $$;
 
+revoke execute on function create_site(text, text, text, jsonb) from public;
 grant execute on function create_site(text, text, text, jsonb) to authenticated;
 
 
@@ -468,6 +499,18 @@ grant execute on function create_site(text, text, text, jsonb) to authenticated;
 -- or with the command below. The cron schema is created automatically.
 
 create extension if not exists pg_cron;
+
+-- Idempotent: drop any existing job of this name before scheduling.
+-- Re-running this migration won't fail with "job already exists".
+do $$
+begin
+  perform cron.unschedule(jobid)
+    from cron.job
+   where jobname = 'sale_auto_transition';
+exception when others then
+  -- First run: cron.job may not have an entry yet; that's fine.
+  null;
+end $$;
 
 -- Runs every minute. Up to 59s of imprecision on open/close times;
 -- acceptable for multi-day sale windows.

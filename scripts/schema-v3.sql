@@ -369,6 +369,7 @@ create table order_items (
 );
 
 create index order_items_order_idx on order_items (order_id);
+create index order_items_site_idx on order_items (site_id);
 
 alter table order_items enable row level security;
 
@@ -377,10 +378,11 @@ alter table order_items enable row level security;
 -- Public-facing projection: site_public
 -- =============================================================
 
--- security_invoker = true means the view runs with the querying user's
--- permissions (not the view owner's). Combined with RLS on `sites`, this
--- lets us add a policy that exposes only published+active rows to anon.
-create view site_public with (security_invoker = true) as
+-- Runs with the view owner's permissions (classic "secure view" pattern).
+-- The WHERE clause is the security boundary — anything that gets through
+-- is considered public. Anon users cannot SELECT from sites directly
+-- (RLS denies), so this view is the single public lens.
+create view site_public as
   select id, slug, name, tagline, theme, logo_url, contact_email, about
     from sites
    where is_active = true and is_published = true;
