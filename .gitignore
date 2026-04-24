@@ -34,6 +34,10 @@ dist-ssr
 !.dev.vars.example
 .wrangler/
 
+# Supabase local state
+supabase/.branches
+supabase/.temp
+
 # Scraper artifacts (cache, intermediate results)
 scripts/_gr-*.json
 
