@@ -391,8 +391,10 @@ create or replace function sale_status_transition_guard()
 returns trigger
 language plpgsql
 as $$
+declare
+  allowed boolean;
 begin
-  if not case old.status
+  allowed := case old.status
     when 'draft'      then new.status in ('preview', 'open', 'archived')
     when 'preview'    then new.status in ('draft', 'open', 'archived')
     when 'open'       then new.status in ('closed', 'archived')
@@ -401,7 +403,9 @@ begin
     when 'fulfilled'  then new.status in ('archived')
     when 'archived'   then false
     else false
-  end then
+  end;
+
+  if not allowed then
     raise exception 'Invalid sale status transition: % → %',
       old.status, new.status;
   end if;
