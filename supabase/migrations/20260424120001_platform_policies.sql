@@ -64,6 +64,50 @@ $$;
 revoke execute on function sale_is_public(text) from public;
 grant execute on function sale_is_public(text) to anon, authenticated;
 
+-- Returns true when the site is both platform-active and owner-published.
+-- SECURITY DEFINER so it bypasses RLS on `sites` — anon reads on sites
+-- are denied by policy, but storefront RLS policies need to probe this
+-- for plants / sales / images / sale_plants.
+create or replace function site_is_public(target_site_id uuid)
+returns boolean
+  language sql
+  stable
+  security definer
+  set search_path = pg_catalog, public
+as $$
+  select exists (
+    select 1 from sites
+     where id = target_site_id
+       and is_active = true
+       and is_published = true
+  );
+$$;
+
+revoke execute on function site_is_public(uuid) from public;
+grant execute on function site_is_public(uuid) to anon, authenticated;
+
+-- Returns true when a sale is in a storefront-visible status and lives
+-- on a public site. Combines the two checks storefront policies need.
+create or replace function sale_is_publicly_visible(target_sale_id uuid)
+returns boolean
+  language sql
+  stable
+  security definer
+  set search_path = pg_catalog, public
+as $$
+  select exists (
+    select 1 from sales sa
+      join sites s on s.id = sa.site_id
+     where sa.id = target_sale_id
+       and sale_is_public(sa.status)
+       and s.is_active = true
+       and s.is_published = true
+  );
+$$;
+
+revoke execute on function sale_is_publicly_visible(uuid) from public;
+grant execute on function sale_is_publicly_visible(uuid) to anon, authenticated;
+
 
 -- =============================================================
 -- 2. RLS policies
@@ -174,15 +218,7 @@ create policy plants_select on plants for select
   using (
     is_site_member(site_id)
     or is_platform_admin()
-    or (
-      is_active = true
-      and exists (
-        select 1 from sites s
-         where s.id = site_id
-           and s.is_active = true
-           and s.is_published = true
-      )
-    )
+    or (is_active = true and site_is_public(site_id))
   );
 
 create policy plants_admin_write on plants for all
@@ -200,14 +236,7 @@ create policy plant_images_select on plant_images for select
   using (
     is_site_member(site_id)
     or is_platform_admin()
-    or exists (
-      select 1 from plants p
-        join sites s on s.id = p.site_id
-       where p.id = plant_id
-         and p.is_active = true
-         and s.is_active = true
-         and s.is_published = true
-    )
+    or site_is_public(site_id)
   );
 
 create policy plant_images_admin_write on plant_images for all
@@ -228,15 +257,7 @@ create policy sales_select on sales for select
   using (
     is_site_member(site_id)
     or is_platform_admin()
-    or (
-      sale_is_public(status)
-      and exists (
-        select 1 from sites s
-         where s.id = site_id
-           and s.is_active = true
-           and s.is_published = true
-      )
-    )
+    or (sale_is_public(status) and site_is_public(site_id))
   );
 
 create policy sales_admin_write on sales for all
@@ -255,17 +276,7 @@ create policy sale_plants_select on sale_plants for select
   using (
     is_site_member(site_id)
     or is_platform_admin()
-    or (
-      is_available = true
-      and exists (
-        select 1 from sales sa
-          join sites s on s.id = sa.site_id
-         where sa.id = sale_id
-           and sale_is_public(sa.status)
-           and s.is_active = true
-           and s.is_published = true
-      )
-    )
+    or (is_available = true and sale_is_publicly_visible(sale_id))
   );
 
 create policy sale_plants_admin_write on sale_plants for all
