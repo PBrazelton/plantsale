@@ -88,3 +88,72 @@ begin
   values (v_plant_id, v_site_id, 'blue-grama.jpeg', cdn || '/blue-grama.jpeg', true, 'user-upload', 'own');
   insert into sale_plants (sale_id, plant_id, site_id, price_cents, sort_order) values (v_sale_id, v_plant_id, v_site_id, 225, 60);
 end $$;
+
+-- Dev admin user — lets the /admin page work immediately on DB reset.
+-- Password: plants!   Never use this in a real deployment.
+insert into auth.users (
+  instance_id, id, aud, role, email,
+  encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data,
+  -- GoTrue rejects NULLs in these text columns; seed empty strings.
+  confirmation_token, recovery_token,
+  email_change_token_new, email_change,
+  created_at, updated_at
+) values (
+  '00000000-0000-0000-0000-000000000000',
+  gen_random_uuid(),
+  'authenticated', 'authenticated',
+  'admin@unity.test',
+  crypt('plants!', gen_salt('bf')),
+  now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{}'::jsonb,
+  '', '', '', '',
+  now(), now()
+);
+
+insert into site_members (site_id, user_id, role)
+select
+  (select id from sites where slug = 'unity-church'),
+  (select id from auth.users where email = 'admin@unity.test'),
+  'owner';
+
+-- Make Paul a platform admin locally so he can run platform-admin ops.
+insert into platform_admins (user_id)
+select id from auth.users where email = 'admin@unity.test';
+
+-- Two pending orders via the create_order RPC so the admin page has
+-- something to render on first boot.
+do $$
+declare
+  v_sale_id uuid;
+  v_sp_ids uuid[];
+begin
+  select id into v_sale_id from sales where status = 'open';
+  select array_agg(id order by sort_order) into v_sp_ids
+    from sale_plants where sale_id = v_sale_id;
+
+  perform create_order(
+    v_sale_id,
+    'Jane Smith',
+    'jane@example.com',
+    '612-555-1234',
+    'Arriving around 10am Saturday.',
+    jsonb_build_array(
+      jsonb_build_object('sale_plant_id', v_sp_ids[1], 'quantity', 3),
+      jsonb_build_object('sale_plant_id', v_sp_ids[2], 'quantity', 2),
+      jsonb_build_object('sale_plant_id', v_sp_ids[3], 'quantity', 1)
+    )
+  );
+
+  perform create_order(
+    v_sale_id,
+    'Bob Jones',
+    'bob@example.com',
+    null,
+    null,
+    jsonb_build_array(
+      jsonb_build_object('sale_plant_id', v_sp_ids[4], 'quantity', 5)
+    )
+  );
+end $$;
