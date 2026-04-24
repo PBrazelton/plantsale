@@ -7,13 +7,17 @@ export default function Success() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { clearCart } = useCart();
+  // `order` comes from our Worker's create-checkout response (pre-Stripe
+  // wiring); `session_id` will come back from Stripe Checkout once that
+  // ships. Either one means the cart was placed and can be cleared.
+  const orderId = params.get('order');
   const sessionId = params.get('session_id');
 
   useEffect(() => {
-    if (sessionId) {
+    if (orderId || sessionId) {
       clearCart();
     }
-  }, [sessionId, clearCart]);
+  }, [orderId, sessionId, clearCart]);
 
   return (
     <div
@@ -44,6 +48,11 @@ export default function Success() {
         Your order has been placed. You&apos;ll receive a confirmation email shortly
         with pickup details.
       </p>
+      {orderId && (
+        <p style={{ marginTop: 16, fontSize: size.fontSm, color: colors.textMuted, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
+          Order #{orderId.slice(0, 8)}
+        </p>
+      )}
       <button
         onClick={() => navigate('/')}
         style={{

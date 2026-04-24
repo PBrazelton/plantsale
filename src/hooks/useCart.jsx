@@ -33,6 +33,7 @@ export function CartProvider({ children }) {
         ...prev,
         [key]: {
           plantId: plant.id || plant.plantId,
+          salePlantId: plant.sale_plant_id || prev[key]?.salePlantId || null,
           name: key,
           commonName: plant.commonName || plant.common_name || key.split('(')[0].trim(),
           price: plant.price || plant.p,

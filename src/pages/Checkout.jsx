@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { useCurrentSale } from '../hooks/useCurrentSale';
 import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function Checkout() {
-  const { cartItems, cartTotal, cartCount } = useCart();
+  const { cartItems, cartTotal, cartCount, clearCart } = useCart();
+  const { sale, loading: saleLoading } = useCurrentSale();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   if (cartCount === 0) {
     return (
@@ -38,29 +41,46 @@ export default function Checkout() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!sale) {
+      setError('There is no active sale to order from.');
+      return;
+    }
+
+    const missingLine = cartItems.find((i) => !i.salePlantId);
+    if (missingLine) {
+      setError(`"${missingLine.name}" can't be ordered — reopen the cart and re-add it.`);
+      return;
+    }
+
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch('/.netlify/functions/create-checkout', {
+      const res = await fetch('/api/create-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          sale_id: sale.id,
+          customer_name: name,
+          customer_email: email,
+          customer_phone: phone || null,
           items: cartItems.map((i) => ({
-            plantId: i.plantId,
-            plantName: i.name,
-            priceCents: Math.round(i.price * 100),
+            sale_plant_id: i.salePlantId,
             quantity: i.quantity,
           })),
-          name,
-          email,
-          phone,
         }),
       });
       const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
+      if (!res.ok) {
+        setError(data.error || 'Something went wrong placing your order.');
+        setLoading(false);
+        return;
       }
+      // TODO (payments spec): redirect to data.url (Stripe Checkout session).
+      // For now, go straight to the confirmation page.
+      clearCart();
+      navigate(`/success?order=${data.order_id}`);
     } catch (err) {
-      console.error('Checkout error:', err);
+      setError(err.message || 'Network error');
       setLoading(false);
     }
   }
@@ -157,9 +177,14 @@ export default function Checkout() {
           <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required style={inputStyle} />
           <input type="tel" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
         </div>
+        {error && (
+          <div style={{ padding: '12px 14px', marginBottom: 16, background: '#F7E6E6', color: '#8A3A3A', borderRadius: size.radius, fontSize: size.fontSm }}>
+            {error}
+          </div>
+        )}
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || saleLoading || !sale}
           style={{
             ...btnReset,
             width: '100%',
