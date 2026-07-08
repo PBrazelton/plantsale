@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PLANTS_FALLBACK } from '../lib/plantData';
 import { useCart } from '../hooks/useCart';
+import { usePlants } from '../hooks/usePlants';
 import { useSite } from '../contexts/SiteContext';
 import { buildGarden, plantType, normalizeColor, parseBloomMonths, heightTier, parseHeightInches } from '../lib/plantScoring';
 import { expandBloom } from '../lib/helpers';
@@ -10,6 +11,8 @@ import { FILTER_SUN, FILTER_SOIL, COLOR_HEX } from '../lib/constants';
 import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 const COUNTS = [5, 8, 12];
+// Default (and horticulturally recommended minimum) plants per variety —
+// natives read best in clusters of 3+. Adjustable per plant in the results.
 const QTY_PER_PLANT = 3;
 
 const GOALS = [
@@ -189,7 +192,7 @@ function StepChip({ label, icon, selected, onClick }) {
   );
 }
 
-function ResultCard({ plant, onRemove }) {
+function ResultCard({ plant, qty, onQty, onRemove }) {
   const common = plant.common_name || plant.name.split('(')[0].trim();
   const type = plantType(plant.category);
   const color = normalizeColor(plant.color);
@@ -260,24 +263,77 @@ function ResultCard({ plant, onRemove }) {
             color: colors.textGreenPrice,
           }}
         >
-          ${(plant.price * QTY_PER_PLANT).toFixed(2)}
+          ${(plant.price * qty).toFixed(2)}
         </div>
         <div style={{ fontFamily: fonts.body, fontSize: 11, color: colors.textLight }}>
-          {QTY_PER_PLANT} &times; ${plant.price.toFixed(2)}
+          {qty} &times; ${plant.price.toFixed(2)}
         </div>
-        <button
-          onClick={() => onRemove(plant)}
-          style={{
-            ...btnReset,
-            marginTop: 4,
-            background: 'none',
-            color: colors.textLight,
-            fontSize: 12,
-            padding: '4px 8px',
-          }}
-        >
-          Remove
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2, marginTop: 4 }}>
+          {onQty && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                background: colors.forest,
+                borderRadius: size.radiusSmall,
+                overflow: 'hidden',
+              }}
+            >
+              <button
+                onClick={() => onQty(-1)}
+                disabled={qty <= 1}
+                style={{
+                  ...btnReset,
+                  background: 'transparent',
+                  color: '#D4C99A',
+                  width: 34,
+                  height: 32,
+                  fontSize: 18,
+                  opacity: qty <= 1 ? 0.4 : 1,
+                }}
+              >
+                {'−'}
+              </button>
+              <span
+                style={{
+                  color: colors.textCream,
+                  fontFamily: fonts.body,
+                  fontSize: size.fontSm,
+                  fontWeight: 700,
+                  minWidth: 22,
+                  textAlign: 'center',
+                }}
+              >
+                {qty}
+              </span>
+              <button
+                onClick={() => onQty(1)}
+                style={{
+                  ...btnReset,
+                  background: 'transparent',
+                  color: '#D4C99A',
+                  width: 34,
+                  height: 32,
+                  fontSize: 18,
+                }}
+              >
+                +
+              </button>
+            </div>
+          )}
+          <button
+            onClick={() => onRemove(plant)}
+            style={{
+              ...btnReset,
+              background: 'none',
+              color: colors.textLight,
+              fontSize: 12,
+              padding: '4px 8px',
+            }}
+          >
+            Remove
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -288,32 +344,35 @@ export default function Wizard() {
   const { addToCart } = useCart();
   const { site } = useSite();
   const checkoutEnabled = site?.checkout_enabled !== false;
-  const [catalog, setCatalog] = useState([]);
+  // The wizard scores/prices plants, so it needs the same projected
+  // legacy shape the shop uses (price from sale_plants, composed name) —
+  // the raw v3 plants table has neither, and querying it directly
+  // crashed the results render.
+  const { allPlants, loading: catalogLoading } = usePlants('', 'All Plants', null);
+  const catalog = supabase ? allPlants : PLANTS_FALLBACK;
   const [sun, setSun] = useState(null);
   const [soil, setSoil] = useState(null);
   const [goal, setGoal] = useState('mixed');
   const [count, setCount] = useState(8);
   const [results, setResults] = useState(null);
+  // Per-plant quantity, plant.id → qty. Starts at the recommended 3;
+  // adjustable down to 1 before adding to the cart.
+  const [quantities, setQuantities] = useState({});
 
-  useEffect(() => {
-    async function load() {
-      if (supabase) {
-        const { data } = await supabase
-          .from('plants')
-          .select('*')
-          .eq('is_active', true);
-        if (data) setCatalog(data);
-      } else {
-        setCatalog(PLANTS_FALLBACK);
-      }
-    }
-    load();
-  }, []);
+  const qtyFor = (plant) => quantities[plant.id] ?? QTY_PER_PLANT;
 
   function handleBuild() {
     if (!sun || !soil) return;
     const garden = buildGarden({ sun, soil, goal }, catalog, count);
     setResults(garden);
+    setQuantities(Object.fromEntries(garden.map((p) => [p.id, QTY_PER_PLANT])));
+  }
+
+  function handleQty(plant, delta) {
+    setQuantities((prev) => ({
+      ...prev,
+      [plant.id]: Math.max(1, (prev[plant.id] ?? QTY_PER_PLANT) + delta),
+    }));
   }
 
   function handleRemove(plant) {
@@ -322,15 +381,17 @@ export default function Wizard() {
 
   function handleAddAll() {
     for (const plant of results) {
-      addToCart(plant, QTY_PER_PLANT);
+      addToCart(plant, qtyFor(plant));
     }
     navigate('/');
   }
 
   const total = results
-    ? results.reduce((sum, p) => sum + p.price * QTY_PER_PLANT, 0)
+    ? results.reduce((sum, p) => sum + p.price * qtyFor(p), 0)
     : 0;
-  const totalPlants = results ? results.length * QTY_PER_PLANT : 0;
+  const totalPlants = results
+    ? results.reduce((sum, p) => sum + qtyFor(p), 0)
+    : 0;
 
   return (
     <div
@@ -492,13 +553,13 @@ export default function Wizard() {
             ))}
           </div>
           <div style={{ fontSize: 12, color: colors.textLight, marginBottom: 28, paddingLeft: 2 }}>
-            {count} varieties &times; {QTY_PER_PLANT} each = {count * QTY_PER_PLANT} plants
+            {count} varieties &times; {QTY_PER_PLANT} each (recommended) = {count * QTY_PER_PLANT} plants &middot; adjustable before you add
           </div>
 
           {/* Build button */}
           <button
             onClick={handleBuild}
-            disabled={!sun || !soil}
+            disabled={!sun || !soil || catalogLoading}
             style={{
               ...btnReset,
               width: '100%',
@@ -534,14 +595,20 @@ export default function Wizard() {
               marginBottom: 12,
             }}
           >
-            Your Garden &mdash; {results.length} varieties &times; {QTY_PER_PLANT} each = {totalPlants} plants &middot; ${total.toFixed(2)}
+            Your Garden &mdash; {results.length} varieties &middot; {totalPlants} plants &middot; ${total.toFixed(2)}
           </div>
 
           <CoverageSummary plants={results} />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
             {results.map((p) => (
-              <ResultCard key={p.id} plant={p} onRemove={handleRemove} />
+              <ResultCard
+                key={p.id}
+                plant={p}
+                qty={qtyFor(p)}
+                onQty={checkoutEnabled ? (delta) => handleQty(p, delta) : null}
+                onRemove={handleRemove}
+              />
             ))}
           </div>
 
