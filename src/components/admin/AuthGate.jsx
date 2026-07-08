@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { fonts, colors, size } from '../../lib/tokens';
 import { styles, Button, ErrorBox } from './ui';
+import { DevLoginButtons } from './DevRoleSwitcher';
 
 export function CenteredMessage({ children }) {
   return (
@@ -43,6 +44,7 @@ export function LoginForm() {
         <button type="submit" disabled={submitting} style={{ ...styles.buttonPrimary, width: '100%', marginTop: 8 }}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
+        <DevLoginButtons />
       </form>
     </div>
   );

@@ -4,6 +4,7 @@ import { usePlatformAdmin } from '../../hooks/usePlatformAdmin';
 import { fonts, colors, size } from '../../lib/tokens';
 import { CenteredMessage, LoginForm } from '../../components/admin/AuthGate';
 import { Button } from '../../components/admin/ui';
+import { DevRoleSelect } from '../../components/admin/DevRoleSwitcher';
 
 // Platform-operator surface (/platform-admin/*). Separate from
 // AdminLayout on purpose: it needs no resolved site and no membership —
@@ -39,6 +40,7 @@ export default function PlatformAdminLayout() {
           <div>
             <button onClick={() => navigate('/admin')} style={navBtn}>Site admin</button>
             <button onClick={() => supabase.auth.signOut()} style={navBtn}>Sign out</button>
+            <DevRoleSelect />
           </div>
         </div>
 

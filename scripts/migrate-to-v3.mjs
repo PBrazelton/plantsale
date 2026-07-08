@@ -69,12 +69,12 @@ function saleSchedule(status) {
   };
 }
 
-async function ensureOwnerUser(db, targetClient) {
-  const { rows } = await db.query('select id from auth.users where lower(email) = lower($1)', [OWNER_EMAIL]);
+async function ensureUser(db, targetClient, email) {
+  const { rows } = await db.query('select id from auth.users where lower(email) = lower($1)', [email]);
   if (rows.length) return rows[0].id;
-  console.log(`Auth user ${OWNER_EMAIL} not found locally — creating (password: plants!)`);
+  console.log(`Auth user ${email} not found locally — creating (password: plants!)`);
   const { data, error } = await targetClient.auth.admin.createUser({
-    email: OWNER_EMAIL,
+    email,
     password: 'plants!',
     email_confirm: true,
   });
@@ -107,7 +107,11 @@ async function main() {
   await db.connect();
 
   try {
-    const ownerId = await ensureOwnerUser(db, target);
+    const ownerId = await ensureUser(db, target, OWNER_EMAIL);
+    // One dev fixture user per role so every admin perspective is
+    // reviewable after a rebuild (the dev role switcher lists these).
+    const staffId = await ensureUser(db, target, 'staff@unity.test');
+    const viewerId = await ensureUser(db, target, 'viewer@unity.test');
 
     // Library rows for botanical matching (service path — sees pending too).
     const { rows: libRows } = await db.query('select id, botanical_name, common_name from plant_library');
@@ -155,6 +159,9 @@ async function main() {
     await db.query(
       `insert into site_members (site_id, user_id, role) values ($1, $2, 'owner')`,
       [siteId, ownerId]);
+    await db.query(
+      `insert into site_members (site_id, user_id, role) values ($1, $2, 'admin'), ($1, $3, 'viewer')`,
+      [siteId, staffId, viewerId]);
     await db.query(
       `insert into platform_admins (user_id) values ($1) on conflict (user_id) do nothing`,
       [ownerId]);

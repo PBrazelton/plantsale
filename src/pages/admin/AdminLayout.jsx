@@ -8,6 +8,7 @@ import { CenteredMessage, LoginForm, NotAMember } from '../../components/admin/A
 import { UNITY_THEME, googleFontsHref } from '../../lib/theme';
 import { ensureFontLink } from '../../lib/fontLoader';
 import { usePlatformAdmin } from '../../hooks/usePlatformAdmin';
+import { DevRoleSelect } from '../../components/admin/DevRoleSwitcher';
 
 // The admin renders OUTSIDE any ThemeScope — tokens fall back to the
 // neutral Unity palette regardless of the tenant's theme. Fonts load
@@ -47,6 +48,7 @@ export default function AdminLayout() {
             )}
             <button onClick={() => navigate('/')} style={navButtonStyle}>Shop</button>
             <button onClick={() => supabase.auth.signOut()} style={navButtonStyle}>Sign out</button>
+            <DevRoleSelect />
           </div>
         </div>
 
