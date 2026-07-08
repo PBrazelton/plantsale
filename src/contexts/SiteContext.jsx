@@ -1,48 +1,24 @@
 import { createContext, useContext, useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { RESERVED_SLUGS } from '../lib/slug';
+import { tenantSlugFromHostname } from '../lib/slug';
 
 const SiteContext = createContext(null);
 
-const SITE_OVERRIDE_KEY = 'site-slug-override';
-
 function resolveSlug() {
+  // The URL is the single source of tenant truth: ?site=<slug> locally,
+  // subdomain in production. No hidden session state — <KeepSiteParam>
+  // in App.jsx re-appends the query param when router links drop it, so
+  // navigating to the bare URL always means "back to the landing page".
   const params = new URLSearchParams(window.location.search);
   if (params.has('site')) {
-    const fromQuery = params.get('site');
-    if (fromQuery) {
-      // Persist so in-app navigation (which drops the query string)
-      // keeps the same tenant instead of falling back to the env
-      // default. Load-bearing after the create-site redirect locally;
-      // prod subdomains never hit this path.
-      sessionStorage.setItem(SITE_OVERRIDE_KEY, fromQuery);
-      return fromQuery;
-    }
-    // Explicit empty ?site= clears the override and forces "no site" —
-    // makes the platform landing reachable despite VITE_DEFAULT_SITE_SLUG.
-    sessionStorage.removeItem(SITE_OVERRIDE_KEY);
-    return null;
+    return params.get('site') || null; // ?site= (empty) = explicitly no site
   }
 
-  const override = sessionStorage.getItem(SITE_OVERRIDE_KEY);
-  if (override) return override;
-
-  const host = window.location.hostname;
-  const isLocal =
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
-    host.endsWith('.local');
-
-  if (!isLocal) {
-    const parts = host.split('.');
-    // unity.plantsalesite.com → "unity". Require at least 3 parts so the
-    // apex domain itself falls through to the platform landing.
-    if (parts.length >= 3) {
-      const candidate = parts[0];
-      if (!RESERVED_SLUGS.has(candidate)) return candidate;
-    }
-  }
+  // Subdomain tenancy applies ONLY under the production zone — on any
+  // other host (workers.dev previews, localhost) the first label is not
+  // a slug. The apex itself yields null → platform landing.
+  const fromHost = tenantSlugFromHostname(window.location.hostname);
+  if (fromHost) return fromHost;
 
   return import.meta.env.VITE_DEFAULT_SITE_SLUG || null;
 }

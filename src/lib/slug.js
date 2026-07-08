@@ -10,6 +10,40 @@ export const RESERVED_SLUGS = new Set([
   'admin', 'api', 'app', 'www', 'platform', 'help', 'docs', 'support',
 ]);
 
+// The production zone. Tenant subdomains only resolve under this zone —
+// other hosts (workers.dev previews, localhost) would otherwise have
+// their first label misread as a slug (e.g. plantsale.paul-dfa.workers.dev
+// → "plantsale").
+export const PROD_ZONE = 'plantsalesite.com';
+
+export function isLocalHostname(host) {
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
+    host.endsWith('.local')
+  );
+}
+
+/** slug from a production hostname (unity-church.plantsalesite.com), else null. */
+export function tenantSlugFromHostname(host) {
+  if (!host.endsWith('.' + PROD_ZONE)) return null;
+  const label = host.slice(0, -(PROD_ZONE.length + 1));
+  if (!label || label.includes('.') || RESERVED_SLUGS.has(label)) return null;
+  return label;
+}
+
+/**
+ * URL for a site: `?site=` locally (query-param tenancy), subdomain in
+ * production. `path` should start with '/'.
+ */
+export function siteUrl(slug, path = '/') {
+  if (isLocalHostname(window.location.hostname)) {
+    return `${path}?site=${slug}`;
+  }
+  return `https://${slug}.${PROD_ZONE}${path}`;
+}
+
 export function normalizeSlug(input) {
   return input.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 }

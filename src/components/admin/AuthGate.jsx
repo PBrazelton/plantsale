@@ -1,9 +1,10 @@
 // Sign-in gate pieces extracted from the original Admin.jsx.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { fonts, colors, size } from '../../lib/tokens';
+import { siteUrl } from '../../lib/slug';
 import { styles, Button, ErrorBox } from './ui';
 import { DevLoginButtons } from './DevRoleSwitcher';
 
@@ -46,6 +47,71 @@ export function LoginForm() {
         </button>
         <DevLoginButtons />
       </form>
+    </div>
+  );
+}
+
+/**
+ * Signed in but no tenant in the URL (e.g. arriving from the landing
+ * page's Sign in link at the apex). Lists the user's sites and jumps to
+ * the chosen one — hard navigation, so the tenant resolver re-runs.
+ */
+export function SiteChooser({ user, isPlatformAdmin }) {
+  const [memberships, setMemberships] = useState(null);
+
+  useEffect(() => {
+    supabase
+      .from('site_members')
+      .select('role, site:sites(slug, name)')
+      .eq('user_id', user.id)
+      .then(({ data }) => setMemberships(data || []));
+  }, [user.id]);
+
+  if (memberships === null) return <CenteredMessage>Loading…</CenteredMessage>;
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: colors.kraft, fontFamily: fonts.body }}>
+      <div style={{ background: colors.cardBg, padding: 32, borderRadius: size.radiusLarge, border: `2px solid ${colors.border}`, width: '100%', maxWidth: 440 }}>
+        <h1 style={{ fontFamily: fonts.display, fontSize: 36, margin: '0 0 6px', color: colors.textDark }}>
+          {memberships.length ? 'Your sites' : 'Welcome'}
+        </h1>
+        <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
+          Signed in as {user.email}
+        </p>
+
+        {memberships.map(m => (
+          <button
+            key={m.site.slug}
+            onClick={() => window.location.assign(siteUrl(m.site.slug, '/admin'))}
+            style={{
+              ...styles.buttonMuted,
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              width: '100%', marginBottom: 8, padding: '14px 16px', textAlign: 'left',
+              background: 'white',
+            }}
+          >
+            <span style={{ color: colors.textDark, fontWeight: 600 }}>{m.site.name}</span>
+            <span style={{ fontSize: size.fontXs, textTransform: 'capitalize' }}>{m.role} →</span>
+          </button>
+        ))}
+        {memberships.length === 0 && (
+          <p style={{ color: colors.textMuted, fontSize: size.fontBase }}>
+            You're not a member of any site yet.
+          </p>
+        )}
+
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 16, paddingTop: 14, borderTop: `1px dashed ${colors.borderLight}` }}>
+          <Button variant={memberships.length ? 'muted' : 'primary'} onClick={() => window.location.assign('/create-site')}>
+            Create a new site
+          </Button>
+          {isPlatformAdmin && (
+            <Button variant="muted" onClick={() => window.location.assign('/platform-admin')}>
+              Platform admin
+            </Button>
+          )}
+          <Button variant="muted" onClick={() => supabase.auth.signOut()}>Sign out</Button>
+        </div>
+      </div>
     </div>
   );
 }

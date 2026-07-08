@@ -39,10 +39,12 @@ Church fundraiser native plant storefront.
   before public signup** (supabase config `[auth.email]`). New-site email
   notification to platform admins is deferred — the `/platform-admin`
   Sites list ("NEW" badge) is the interim signal.
-- Multi-tenant local testing: `?site=<slug>` picks the tenant and sticks
-  via sessionStorage; `?site=` (empty) clears it and shows the platform
-  landing. Slug rules live in `src/lib/slug.js` and MUST stay in sync
-  with the DB CHECKs + `slug_available()` RPC.
+- Tenancy: bare localhost:5177 (and the prod apex) = platform landing.
+  `?site=<slug>` picks the tenant locally and sticks via sessionStorage;
+  `?site=` (empty) clears it. In prod, subdomains resolve tenants ONLY
+  under plantsalesite.com (`tenantSlugFromHostname` in src/lib/slug.js —
+  workers.dev hosts fall through to the landing). Slug rules in
+  src/lib/slug.js MUST stay in sync with the DB CHECKs + slug_available().
 - Exports (grower/pickup) read order_items snapshot columns only — never
   join plants. Print routes: `/admin/sales/:id/print/(grower|pickup)`.
 

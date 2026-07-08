@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useSite } from '../../contexts/SiteContext';
 import { useSiteMembership } from '../../hooks/useSiteMembership';
 import { fonts, colors, size } from '../../lib/tokens';
-import { CenteredMessage, LoginForm, NotAMember } from '../../components/admin/AuthGate';
+import { CenteredMessage, LoginForm, NotAMember, SiteChooser } from '../../components/admin/AuthGate';
 import { UNITY_THEME, googleFontsHref } from '../../lib/theme';
 import { ensureFontLink } from '../../lib/fontLoader';
 import { usePlatformAdmin } from '../../hooks/usePlatformAdmin';
@@ -28,7 +28,8 @@ export default function AdminLayout() {
   // through the members-only fallback, which needs a session first.
   if (loading) return <CenteredMessage>Loading…</CenteredMessage>;
   if (!user) return <LoginForm />;
-  if (!site) return <CenteredMessage>No site found for this address.</CenteredMessage>;
+  // No tenant in the URL (apex sign-in) → pick from your sites.
+  if (!site) return <SiteChooser user={user} isPlatformAdmin={isPlatformAdmin} />;
   if (!role) return <NotAMember email={user.email} />;
 
   const canManage = role === 'owner' || role === 'admin';

@@ -1,5 +1,6 @@
-import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
-import { useMemo } from 'react';
+import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { isLocalHostname } from './lib/slug';
 import { CartProvider } from './hooks/useCart';
 import { SiteProvider, useSite } from './contexts/SiteContext';
 import ThemeScope from './components/ThemeScope';
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <SiteProvider>
+        <KeepSiteParam />
         <SiteGate>
           <CartProvider>
             <Routes>
@@ -76,6 +78,31 @@ export default function App() {
       </SiteProvider>
     </BrowserRouter>
   );
+}
+
+// Local tenancy rides in the URL (?site=slug), but router links drop the
+// query string. This re-appends it on every client-side navigation, so
+// reloads and copied URLs keep their tenant — while a fresh navigation to
+// the bare URL genuinely lands on the platform landing page. Prod uses
+// subdomains; nothing to preserve there.
+function KeepSiteParam() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { site } = useSite();
+
+  useEffect(() => {
+    if (!site || !isLocalHostname(window.location.hostname)) return;
+    const params = new URLSearchParams(location.search);
+    if (!params.has('site')) {
+      params.set('site', site.slug);
+      navigate(
+        { pathname: location.pathname, search: params.toString(), hash: location.hash },
+        { replace: true },
+      );
+    }
+  }, [location, site, navigate]);
+
+  return null;
 }
 
 function ThemedStorefront() {

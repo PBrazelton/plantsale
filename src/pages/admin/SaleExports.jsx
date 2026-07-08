@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useOrders } from '../../hooks/useOrders';
+import { useSite } from '../../contexts/SiteContext';
 import { aggregateGrower, growerCsv, pasteText, dollars, groupPickup } from '../../lib/exports';
+import { siteUrl } from '../../lib/slug';
 import { colors, size } from '../../lib/tokens';
 import { Card, SectionHeading, Button } from '../../components/admin/ui';
 
@@ -10,7 +12,11 @@ function slugifyFilename(title) {
 
 /** Exports tab body (owner/admin only — SaleDetail gates the tab). */
 export default function SaleExports({ sale, role }) {
+  const { site } = useSite();
   const { data: orders, loading } = useOrders({ role, saleId: sale.id });
+  // New tab = fresh page load: the URL must carry the tenant itself
+  // (?site= locally, subdomain in prod).
+  const printUrl = (kind) => siteUrl(site.slug, `/admin/sales/${sale.id}/print/${kind}`);
   const grower = useMemo(() => aggregateGrower(orders), [orders]);
   const pickupCount = useMemo(() => groupPickup(orders).length, [orders]);
   const [copied, setCopied] = useState(false);
@@ -50,7 +56,7 @@ export default function SaleExports({ sale, role }) {
           <Button onClick={downloadCsv} disabled={!grower.lines.length}>Download CSV</Button>
           <Button
             variant="muted"
-            onClick={() => window.open(`/admin/sales/${sale.id}/print/grower`, '_blank')}
+            onClick={() => window.open(printUrl('grower'), '_blank')}
             disabled={!grower.lines.length}
           >
             Print grower list
@@ -83,7 +89,7 @@ export default function SaleExports({ sale, role }) {
         </p>
         <Button
           variant="muted"
-          onClick={() => window.open(`/admin/sales/${sale.id}/print/pickup`, '_blank')}
+          onClick={() => window.open(printUrl('pickup'), '_blank')}
           disabled={pickupCount === 0}
         >
           Print pickup list
