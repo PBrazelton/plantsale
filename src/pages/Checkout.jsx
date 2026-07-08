@@ -2,17 +2,41 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useCurrentSale } from '../hooks/useCurrentSale';
+import { useSite } from '../contexts/SiteContext';
 import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function Checkout() {
   const { cartItems, cartTotal, cartCount, clearCart } = useCart();
   const { sale, loading: saleLoading } = useCurrentSale();
+  const { site } = useSite();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Deep-link guard for display-only sites (the order_insert_guard
+  // trigger is the real backstop server-side).
+  if (site?.checkout_enabled === false) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center', fontFamily: fonts.body }}>
+        <h2 style={{ fontFamily: fonts.display, fontSize: 36, color: colors.textDark }}>
+          Online ordering isn't available
+        </h2>
+        <p style={{ color: colors.textMuted }}>This site's catalog is browse-only.</p>
+        <button
+          onClick={() => navigate('/')}
+          style={{
+            ...btnReset, marginTop: 20, background: colors.forest, color: colors.textCream,
+            padding: '14px 28px', borderRadius: size.radius, fontSize: size.fontMd, fontWeight: 700,
+          }}
+        >
+          Back to the catalog
+        </button>
+      </div>
+    );
+  }
 
   if (cartCount === 0) {
     return (

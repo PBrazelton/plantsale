@@ -7,6 +7,7 @@ import { fonts, colors, size } from '../../lib/tokens';
 import { CenteredMessage, LoginForm, NotAMember } from '../../components/admin/AuthGate';
 import { UNITY_THEME, googleFontsHref } from '../../lib/theme';
 import { ensureFontLink } from '../../lib/fontLoader';
+import { usePlatformAdmin } from '../../hooks/usePlatformAdmin';
 
 // The admin renders OUTSIDE any ThemeScope — tokens fall back to the
 // neutral Unity palette regardless of the tenant's theme. Fonts load
@@ -15,6 +16,7 @@ import { ensureFontLink } from '../../lib/fontLoader';
 export default function AdminLayout() {
   const { site } = useSite();
   const { user, role, loading } = useSiteMembership();
+  const { isPlatformAdmin } = usePlatformAdmin();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,6 +42,9 @@ export default function AdminLayout() {
           </h1>
           <div>
             <span style={{ color: colors.textMuted, fontSize: size.fontSm, marginRight: 12, textTransform: 'capitalize' }}>{role}</span>
+            {isPlatformAdmin && (
+              <button onClick={() => navigate('/platform-admin')} style={navButtonStyle}>Platform</button>
+            )}
             <button onClick={() => navigate('/')} style={navButtonStyle}>Shop</button>
             <button onClick={() => supabase.auth.signOut()} style={navButtonStyle}>Sign out</button>
           </div>

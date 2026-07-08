@@ -8,6 +8,9 @@ import Shop from './pages/Shop';
 import Checkout from './pages/Checkout';
 import Success from './pages/Success';
 import Wizard from './pages/Wizard';
+import Landing from './pages/Landing';
+import Signup from './pages/Signup';
+import CreateSite from './pages/CreateSite';
 import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
 import SalesList from './pages/admin/SalesList';
@@ -19,6 +22,11 @@ import PlantImport from './pages/admin/PlantImport';
 import Settings from './pages/admin/Settings';
 import SettingsTheme from './pages/admin/SettingsTheme';
 import SettingsMembers from './pages/admin/SettingsMembers';
+import SalePrintPage from './pages/admin/print/SalePrintPage';
+import PlatformAdminLayout from './pages/platform/PlatformAdminLayout';
+import PlatformSites from './pages/platform/PlatformSites';
+import PlantLibraryList from './pages/platform/PlantLibraryList';
+import PlantLibraryForm from './pages/platform/PlantLibraryForm';
 
 export default function App() {
   return (
@@ -48,6 +56,19 @@ export default function App() {
                 <Route path="settings" element={<Settings />} />
                 <Route path="settings/theme" element={<SettingsTheme />} />
                 <Route path="settings/members" element={<SettingsMembers />} />
+              </Route>
+              {/* Print pages live outside AdminLayout (no chrome) and
+                  outside ThemeScope (always neutral black-on-white). */}
+              <Route path="/admin/sales/:id/print/:kind" element={<SalePrintPage />} />
+              {/* Onboarding — neutral pages, work with or without a tenant. */}
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/create-site" element={<CreateSite />} />
+              {/* Platform-operator surface: needs no resolved site. */}
+              <Route path="/platform-admin" element={<PlatformAdminLayout />}>
+                <Route index element={<PlatformSites />} />
+                <Route path="library" element={<PlantLibraryList />} />
+                <Route path="library/new" element={<PlantLibraryForm />} />
+                <Route path="library/:id" element={<PlantLibraryForm />} />
               </Route>
             </Routes>
           </CartProvider>
@@ -91,26 +112,15 @@ function SiteGate({ children }) {
   }
 
   if (!site) {
-    // /admin stays reachable: an unpublished site is invisible to
-    // site_public and to signed-out visitors, so its admin must be able
-    // to reach the login form and (once signed in) the member-only site
-    // lookup. AdminLayout handles the still-no-site case after login.
-    if (location.pathname.startsWith('/admin')) return children;
-    return <PlatformLanding />;
+    // Routes that must work without a resolved tenant: /admin (an
+    // unpublished site only resolves through the members-only fallback,
+    // which needs a session first), onboarding, and the platform surface.
+    const passThrough = ['/admin', '/platform-admin', '/signup', '/create-site'];
+    if (passThrough.some(p => location.pathname.startsWith(p))) {
+      return children;
+    }
+    return <Landing />;
   }
 
   return children;
-}
-
-function PlatformLanding() {
-  return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, fontFamily: 'system-ui' }}>
-      <div style={{ maxWidth: 560, textAlign: 'center' }}>
-        <h1 style={{ fontSize: 40, marginBottom: 12 }}>PlantSaleSite</h1>
-        <p style={{ color: '#8B7D6B', fontSize: 18, lineHeight: 1.5 }}>
-          A storefront for native plant sales. Sign up to run your organization's sale.
-        </p>
-      </div>
-    </div>
-  );
 }

@@ -85,7 +85,7 @@ export default function CompanionCard({ plant, reason, onAdd }) {
         >
           ${plant.price.toFixed(2)}
         </div>
-        <button
+        {onAdd && <button
           onClick={(e) => {
             e.stopPropagation();
             onAdd(plant, 1);
@@ -103,7 +103,7 @@ export default function CompanionCard({ plant, reason, onAdd }) {
           }}
         >
           + Add
-        </button>
+        </button>}
       </div>
     </div>
   );

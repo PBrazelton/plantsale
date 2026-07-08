@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PLANTS_FALLBACK } from '../lib/plantData';
 import { useCart } from '../hooks/useCart';
+import { useSite } from '../contexts/SiteContext';
 import { buildGarden, plantType, normalizeColor, parseBloomMonths, heightTier, parseHeightInches } from '../lib/plantScoring';
 import { expandBloom } from '../lib/helpers';
 import { FILTER_SUN, FILTER_SOIL, COLOR_HEX } from '../lib/constants';
@@ -285,6 +286,8 @@ function ResultCard({ plant, onRemove }) {
 export default function Wizard() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { site } = useSite();
+  const checkoutEnabled = site?.checkout_enabled !== false;
   const [catalog, setCatalog] = useState([]);
   const [sun, setSun] = useState(null);
   const [soil, setSoil] = useState(null);
@@ -542,7 +545,7 @@ export default function Wizard() {
             ))}
           </div>
 
-          {results.length > 0 && (
+          {results.length > 0 && checkoutEnabled && (
             <button
               onClick={handleAddAll}
               style={{

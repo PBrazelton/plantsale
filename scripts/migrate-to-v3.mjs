@@ -139,9 +139,11 @@ async function main() {
     }
 
     // 2. Site — theme is the direct serialization of src/lib/theme.js.
+    // terms_accepted_at: Unity predates the signup wizard; the church
+    // accepted terms out-of-band, and publish gating requires it.
     const { rows: [site] } = await db.query(
-      `insert into sites (slug, name, is_active, is_published, contact_email, about, theme)
-       values ($1, $2, true, true, $3, $4, $5::jsonb)
+      `insert into sites (slug, name, is_active, is_published, contact_email, about, theme, terms_accepted_at)
+       values ($1, $2, true, true, $3, $4, $5::jsonb, now())
        returning id`,
       [SLUG, 'Unity Church', 'office@unitychurch.org',
         'Unity Church of Minneapolis — native plant fundraiser since 2012.',

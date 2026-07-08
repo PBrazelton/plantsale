@@ -50,11 +50,13 @@ export default function Settings() {
     })) setSaved(true);
   }
 
-  // Publish gating per spec: name + contact email set. (Stripe/display-only
-  // choice arrives with the payments spec; ToS acceptance with signup.)
+  // Publish gating per spec: name, contact email, ToS accepted. (Theme has
+  // a platform default; the Stripe-or-display-only choice defaults to
+  // order-capture until the payments spec lands.)
   const publishBlockers = siteRow ? [
     !siteRow.name && 'a site name',
     !siteRow.contact_email && 'a contact email',
+    !siteRow.terms_accepted_at && 'accepted terms of service',
   ].filter(Boolean) : [];
 
   if (!canManage) return <Card><p style={{ color: colors.textMuted }}>Read-only access.</p></Card>;
@@ -76,6 +78,27 @@ export default function Settings() {
         </div>
       </Card>
 
+      {/* Pre-wizard sites (Unity) never went through the signup ToS step. */}
+      {!siteRow.terms_accepted_at && (
+        <Card style={{ maxWidth: 560 }}>
+          <SectionHeading>Terms of service</SectionHeading>
+          {isOwner ? (
+            <>
+              <p style={{ color: colors.textMuted, fontSize: size.fontSm }}>
+                Publishing requires accepting the platform terms of service.
+              </p>
+              <Button onClick={() => save({ terms_accepted_at: new Date().toISOString() })} disabled={saving}>
+                Accept terms of service
+              </Button>
+            </>
+          ) : (
+            <p style={{ color: colors.textMuted, fontSize: size.fontSm }}>
+              The site owner needs to accept the terms of service before publishing.
+            </p>
+          )}
+        </Card>
+      )}
+
       <Card style={{ maxWidth: 560 }}>
         <SectionHeading>Visibility</SectionHeading>
         <p style={{ color: colors.textMuted, fontSize: size.fontSm }}>
@@ -93,6 +116,36 @@ export default function Settings() {
           {siteRow.is_published ? 'Unpublish site' : 'Publish site'}
         </Button>
       </Card>
+
+      {/* payment_config is owner-only (DB trigger enforces). */}
+      {isOwner && (
+        <Card style={{ maxWidth: 560 }}>
+          <SectionHeading>Ordering</SectionHeading>
+          {['order-capture', 'display-only'].map(mode => {
+            const current = (siteRow.payment_config?.mode || 'order-capture');
+            return (
+              <label key={mode} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 0', fontSize: size.fontSm, color: colors.textDark, cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="ordering-mode"
+                  checked={current === mode}
+                  onChange={() => save({ payment_config: { ...(siteRow.payment_config || {}), mode } })}
+                  style={{ marginTop: 3 }}
+                />
+                <span>
+                  <strong>{mode === 'order-capture' ? 'Take orders online' : 'Catalog only'}</strong>
+                  <br />
+                  <span style={{ color: colors.textMuted }}>
+                    {mode === 'order-capture'
+                      ? 'Buyers place orders through the site; payment is collected at pickup (online payment coming later).'
+                      : 'Buyers can browse but not order — no cart or checkout.'}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </Card>
+      )}
 
       <Card style={{ maxWidth: 560 }}>
         <SectionHeading>More settings</SectionHeading>

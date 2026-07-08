@@ -34,6 +34,17 @@ Church fundraiser native plant storefront.
   `src/components/ThemeScope.jsx`; tokens in `src/lib/tokens.js` are
   `var(--x, fallback)` strings. Admin renders OUTSIDE ThemeScope (neutral).
   `src/lib/theme.js` must stay DOM-free (imported by Node scripts).
+- Onboarding: `/signup` → `/create-site` wizard → `/admin?site=<slug>`.
+  Local GoTrue auto-confirms signups; **production needs SMTP configured
+  before public signup** (supabase config `[auth.email]`). New-site email
+  notification to platform admins is deferred — the `/platform-admin`
+  Sites list ("NEW" badge) is the interim signal.
+- Multi-tenant local testing: `?site=<slug>` picks the tenant and sticks
+  via sessionStorage; `?site=` (empty) clears it and shows the platform
+  landing. Slug rules live in `src/lib/slug.js` and MUST stay in sync
+  with the DB CHECKs + `slug_available()` RPC.
+- Exports (grower/pickup) read order_items snapshot columns only — never
+  join plants. Print routes: `/admin/sales/:id/print/(grower|pickup)`.
 
 ## Key Files
 - `src/api/index.js` — Cloudflare Worker; routes `/api/create-checkout` and `/api/stripe-webhook`

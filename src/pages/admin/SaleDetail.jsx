@@ -8,6 +8,7 @@ import { useOrders } from '../../hooks/useOrders';
 import { fonts, colors, size, btnReset } from '../../lib/tokens';
 import { Card, SectionHeading, Badge, Button, ErrorBox, ConfirmDialog, Field, TextInput, TextArea } from '../../components/admin/ui';
 import OrderList from '../../components/admin/OrderList';
+import SaleExports from './SaleExports';
 
 // Plain-language labels + confirmation copy per transition target.
 const TRANSITION_COPY = {
@@ -102,8 +103,9 @@ export default function SaleDetail() {
         </div>
       </Card>
 
+      {/* Exports are owner/admin-only per the capability matrix. */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 16 }}>
-        {['plants', 'orders', 'details'].map(t => (
+        {['plants', 'orders', ...(canManage ? ['exports'] : []), 'details'].map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -135,6 +137,7 @@ export default function SaleDetail() {
         />
       )}
       {tab === 'orders' && <OrdersTab role={role} saleId={id} canSeePII={canSeePII} canManage={canManage} />}
+      {tab === 'exports' && canManage && <SaleExports sale={sale} role={role} />}
       {tab === 'details' && <DetailsTab sale={sale} canManage={canManage} updateSale={updateSale} />}
 
       <ConfirmDialog

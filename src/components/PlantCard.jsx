@@ -278,7 +278,9 @@ export default function PlantCard({ plant, qty, onAdd, expanded, onExpand, catal
           >
             ${plant.price.toFixed(2)}
           </span>
-          {qty > 0 ? (
+          {/* Ordering controls hidden entirely on display-only sites
+              (onAdd is null when site.checkout_enabled is false). */}
+          {onAdd && (qty > 0 ? (
             <div
               style={{
                 display: 'flex',
@@ -347,7 +349,7 @@ export default function PlantCard({ plant, qty, onAdd, expanded, onExpand, catal
             >
               + Add to Cart
             </button>
-          )}
+          ))}
         </div>
 
         {/* Companion recommendations (expanded only) */}

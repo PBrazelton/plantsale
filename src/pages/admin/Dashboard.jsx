@@ -22,6 +22,7 @@ export default function Dashboard() {
   const checklist = site && !salesLoading ? [
     { done: !!site.name, label: 'Set a site name', to: '/admin/settings' },
     { done: !!site.contact_email, label: 'Add a contact email', to: '/admin/settings' },
+    { done: !!site.terms_accepted_at, label: 'Accept the terms of service', to: '/admin/settings' },
     { done: site.is_published, label: 'Publish the site', to: '/admin/settings' },
     { done: !!current, label: 'Create a sale', to: '/admin/sales/new' },
     ...(current ? [

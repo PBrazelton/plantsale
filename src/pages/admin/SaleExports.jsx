@@ -1,0 +1,94 @@
+import { useMemo, useState } from 'react';
+import { useOrders } from '../../hooks/useOrders';
+import { aggregateGrower, growerCsv, pasteText, dollars, groupPickup } from '../../lib/exports';
+import { colors, size } from '../../lib/tokens';
+import { Card, SectionHeading, Button } from '../../components/admin/ui';
+
+function slugifyFilename(title) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/** Exports tab body (owner/admin only — SaleDetail gates the tab). */
+export default function SaleExports({ sale, role }) {
+  const { data: orders, loading } = useOrders({ role, saleId: sale.id });
+  const grower = useMemo(() => aggregateGrower(orders), [orders]);
+  const pickupCount = useMemo(() => groupPickup(orders).length, [orders]);
+  const [copied, setCopied] = useState(false);
+
+  function downloadCsv() {
+    const blob = new Blob([growerCsv(grower)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slugifyFilename(sale.title)}-grower-list.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copyPaste() {
+    await navigator.clipboard.writeText(pasteText(grower));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  if (loading) return <Card><p style={{ color: colors.textMuted }}>Loading…</p></Card>;
+
+  const counts = Object.entries(grower.countsByStatus)
+    .map(([s, n]) => `${n} ${s}`)
+    .join(' · ');
+
+  return (
+    <>
+      <Card>
+        <SectionHeading>Grower list</SectionHeading>
+        <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
+          {grower.totalQty} plants across {grower.orderCount} orders
+          {counts && <> ({counts})</>} · total {dollars(grower.totalCents)}.
+          Cancelled and refunded orders are excluded.
+        </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Button onClick={downloadCsv} disabled={!grower.lines.length}>Download CSV</Button>
+          <Button
+            variant="muted"
+            onClick={() => window.open(`/admin/sales/${sale.id}/print/grower`, '_blank')}
+            disabled={!grower.lines.length}
+          >
+            Print grower list
+          </Button>
+        </div>
+
+        <SectionHeading style={{ fontSize: 22, marginTop: 20 }}>Pasteable quantities</SectionHeading>
+        <p style={{ color: colors.textLight, fontSize: size.fontXs, marginTop: 0 }}>
+          For emailing a grower who only wants counts.
+        </p>
+        <textarea
+          readOnly
+          value={pasteText(grower)}
+          rows={Math.min(10, grower.lines.length + 1)}
+          style={{
+            width: '100%', padding: 10, fontFamily: 'ui-monospace, Menlo, monospace',
+            fontSize: 13, border: `1px solid ${colors.border}`, borderRadius: 6,
+            background: 'white', color: colors.textDark, boxSizing: 'border-box',
+          }}
+        />
+        <Button variant="muted" onClick={copyPaste} style={{ marginTop: 6 }} disabled={!grower.lines.length}>
+          {copied ? 'Copied ✓' : 'Copy to clipboard'}
+        </Button>
+      </Card>
+
+      <Card>
+        <SectionHeading>Pickup list</SectionHeading>
+        <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
+          Printable per-customer checklist for pickup-day volunteers ({pickupCount} customers).
+        </p>
+        <Button
+          variant="muted"
+          onClick={() => window.open(`/admin/sales/${sale.id}/print/pickup`, '_blank')}
+          disabled={pickupCount === 0}
+        >
+          Print pickup list
+        </Button>
+      </Card>
+    </>
+  );
+}
