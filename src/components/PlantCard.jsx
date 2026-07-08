@@ -33,7 +33,7 @@ export default function PlantCard({ plant, qty, onAdd, expanded, onExpand, catal
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
-        boxShadow: `2px 3px 0 ${colors.cardShadow}, 0 4px 12px rgba(60,45,20,0.12)`,
+        boxShadow: 'var(--shadow-card, 2px 3px 0 #C4B896, 0 4px 12px rgba(60,45,20,0.12))',
         overflow: 'hidden',
         transform: expanded ? 'rotate(0deg)' : 'rotate(-0.3deg)',
         transition: 'transform 0.15s',
@@ -67,6 +67,30 @@ export default function PlantCard({ plant, qty, onAdd, expanded, onExpand, catal
                 : 'linear-gradient(135deg, #8B9B6E, #6E8B58)',
             }}
           />
+          {/* CC-BY / CC-BY-SA library images legally require visible
+              attribution on the card (spec §Images & Copyright). */}
+          {plant.image_attribution && (
+            <div
+              style={{
+                position: 'absolute',
+                bottom: 4,
+                right: 0,
+                padding: '2px 6px',
+                fontSize: 9,
+                lineHeight: 1.2,
+                fontFamily: fonts.body,
+                color: 'rgba(255,255,255,0.85)',
+                background: 'rgba(0,0,0,0.45)',
+                borderTopLeftRadius: 3,
+                maxWidth: '90%',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {plant.image_attribution}
+            </div>
+          )}
         </div>
       ) : (
         <div

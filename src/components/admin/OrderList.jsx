@@ -1,0 +1,92 @@
+// Order list + row, moved from the original Admin.jsx. Used by the
+// dashboard and the sale-detail Orders tab.
+
+import { useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { colors, size, btnReset } from '../../lib/tokens';
+import { styles } from './ui';
+
+export const ORDER_STATUS_LABELS = {
+  pending: 'Pending',
+  paid: 'Paid',
+  fulfilled: 'Fulfilled',
+  cancelled: 'Cancelled',
+  refunded: 'Refunded',
+};
+
+export function maskName(name) {
+  if (!name) return '—';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0][0] + '.';
+  return parts[0][0] + '. ' + parts[parts.length - 1][0] + '.';
+}
+
+export default function OrderList({ orders, loading, canSeePII, canManage, onChanged, emptyText = 'No orders yet.' }) {
+  async function markFulfilled(orderId) {
+    const { error } = await supabase.from('orders').update({ status: 'fulfilled' }).eq('id', orderId);
+    if (error) alert(error.message);
+    else onChanged?.();
+  }
+
+  if (loading) return <p style={{ color: colors.textMuted }}>Loading…</p>;
+  if (!orders.length) return <p style={{ color: colors.textMuted }}>{emptyText}</p>;
+  return orders.map((order) => (
+    <OrderRow
+      key={order.id}
+      order={order}
+      canSeePII={canSeePII}
+      canManage={canManage}
+      onMarkFulfilled={() => markFulfilled(order.id)}
+    />
+  ));
+}
+
+export function OrderRow({ order, canSeePII, canManage, onMarkFulfilled }) {
+  const [expanded, setExpanded] = useState(false);
+  const items = order.order_items || [];
+  // Viewers get server-masked names (orders_masked view); the client
+  // masking stays as belt-and-braces for any full row that slips through.
+  const displayName = canSeePII ? order.customer_name : maskName(order.customer_name);
+  const dollars = (order.total_cents / 100).toFixed(2);
+  const terminal = order.status === 'fulfilled' || order.status === 'cancelled' || order.status === 'refunded';
+
+  return (
+    <div style={{ borderBottom: `1px dashed ${colors.borderLight}`, padding: '14px 0' }}>
+      <button onClick={() => setExpanded((v) => !v)} style={{ ...btnReset, display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', background: 'none' }}>
+        <div>
+          <div style={{ fontWeight: 600, fontSize: size.fontMd, color: colors.textDark }}>{displayName}</div>
+          <div style={{ fontSize: size.fontSm, color: colors.textMuted }}>
+            {canSeePII && order.customer_email && <>{order.customer_email} · </>}
+            {new Date(order.created_at).toLocaleDateString()} · {order.item_count} {order.item_count === 1 ? 'plant' : 'plants'}
+          </div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontWeight: 700, fontSize: size.fontLg, color: colors.textGreenPrice }}>${dollars}</div>
+          <div style={{ fontSize: size.fontSm, color: colors.textMuted, textTransform: 'capitalize' }}>{ORDER_STATUS_LABELS[order.status] || order.status}</div>
+        </div>
+      </button>
+
+      {expanded && (
+        <div style={{ marginTop: 12, paddingLeft: 4 }}>
+          {canSeePII && order.customer_phone && (
+            <div style={{ fontSize: size.fontSm, color: colors.textMuted, marginBottom: 6 }}>Phone: {order.customer_phone}</div>
+          )}
+          {/* Notes often contain contact details — PII-gated like the rest
+              (the masked view omits the column entirely for viewers). */}
+          {canSeePII && order.customer_notes && (
+            <div style={{ fontSize: size.fontSm, color: colors.textMuted, fontStyle: 'italic', marginBottom: 10 }}>"{order.customer_notes}"</div>
+          )}
+          {items.map((it) => (
+            <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: size.fontSm }}>
+              <span>{it.quantity}× {it.plant_name}</span>
+              <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', color: colors.textMuted }}>${((it.unit_price_cents * it.quantity) / 100).toFixed(2)}</span>
+            </div>
+          ))}
+          {canManage && !terminal && (
+            <button onClick={onMarkFulfilled} style={{ ...styles.buttonPrimary, marginTop: 12 }}>Mark fulfilled</button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

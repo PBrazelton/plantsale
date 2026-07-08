@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 const SiteContext = createContext(null);
@@ -33,6 +33,8 @@ function resolveSlug() {
 
 export function SiteProvider({ children }) {
   const [state, setState] = useState({ site: null, loading: true, error: null });
+  // Bumped by refresh() so a theme/settings save can rehydrate the site.
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     const slug = resolveSlug();
@@ -48,11 +50,22 @@ export function SiteProvider({ children }) {
 
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('site_public')
         .select('*')
         .eq('slug', slug)
         .maybeSingle();
+      if (!data && !error) {
+        // site_public only exposes published+active sites. Members of an
+        // unpublished site (fresh signup, or just clicked Unpublish) must
+        // still reach /admin — fall back to the base table, which RLS
+        // opens to members only. Anonymous visitors still get no site.
+        ({ data, error } = await supabase
+          .from('sites')
+          .select('id, slug, name, tagline, theme, logo_url, contact_email, about')
+          .eq('slug', slug)
+          .maybeSingle());
+      }
       if (cancelled) return;
       if (error) {
         setState({ site: null, loading: false, error });
@@ -64,9 +77,25 @@ export function SiteProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [generation]);
 
-  return <SiteContext.Provider value={state}>{children}</SiteContext.Provider>;
+  const refresh = useCallback(() => setGeneration(g => g + 1), []);
+
+  // Re-resolve on sign-in/out: the members-only base-table fallback above
+  // can only succeed once a session exists.
+  useEffect(() => {
+    if (!supabase) return;
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') refresh();
+    });
+    return () => sub?.subscription?.unsubscribe();
+  }, [refresh]);
+
+  return (
+    <SiteContext.Provider value={{ ...state, refresh }}>
+      {children}
+    </SiteContext.Provider>
+  );
 }
 
 export function useSite() {

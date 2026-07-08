@@ -14,6 +14,27 @@ Church fundraiser native plant storefront.
 - Worker secrets go in `.dev.vars` (gitignored); client `VITE_*` go in `.env`
 - Supabase project: see `.env`
 
+## v3 platform data (branch platform-v3)
+- **`.env` = PROD (read-only source), `.env.local` = local `supabase start` stack.**
+  The v3 scripts load `.env.local` explicitly and refuse non-localhost write
+  targets (`scripts/lib/env.mjs`); never point writes at `.env` creds.
+- `supabase db reset` wipes local data. Full rebuild: **`npm run db:rebuild`**
+  (= reset → `npm run ingest` → `npm run migrate:v3`). After a rebuild,
+  browser sessions are stale — sign out/in (`admin@unity.test` / `plants!`).
+- `npm run ingest` → `scripts/ingest-library.mjs`: Square XLSX + `_gr-results.json`
+  facts + Wikimedia Commons images → `plant_library`/`library_images`.
+  Flags: `--dry-run --limit N --skip-images --only <name> --from-prod
+  --review-status pending --refresh-images --allow-remote`.
+  Wikimedia responses cached in `scripts/_wm-cache.json` (gitignored-size; keep).
+- `npm run migrate:v3` → `scripts/migrate-to-v3.mjs`: prod v1 `plants` → local
+  v3 tenant (site/sale/plants/sale_plants/plant_images) in one pg transaction.
+  Idempotent. Flags: `--owner-email --sale-status draft|preview|open
+  --with-sample-orders --dry-run`.
+- Theming: `sites.theme` JSONB → CSS custom properties via
+  `src/components/ThemeScope.jsx`; tokens in `src/lib/tokens.js` are
+  `var(--x, fallback)` strings. Admin renders OUTSIDE ThemeScope (neutral).
+  `src/lib/theme.js` must stay DOM-free (imported by Node scripts).
+
 ## Key Files
 - `src/api/index.js` — Cloudflare Worker; routes `/api/create-checkout` and `/api/stripe-webhook`
 - `src/components/PlantCard.jsx` — main product card, matches mockup aesthetic

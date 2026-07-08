@@ -38,8 +38,12 @@ dist-ssr
 supabase/.branches
 supabase/.temp
 
-# Scraper artifacts (cache, intermediate results)
+# Scraper/ingest artifacts (cache, intermediate results)
 scripts/_gr-*.json
+scripts/_wm-cache.json
+
+# Playwright MCP session artifacts
+.playwright-mcp/
 
 # Plant images — served from public/ at build time, not tracked in git
 plant-images/
