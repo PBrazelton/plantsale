@@ -19,7 +19,8 @@ export default function CartBar({ catalog }) {
   return (
     <div
       style={{
-        position: 'fixed',
+        position: 'fixed', maxHeight: '85vh', display: 'flex', flexDirection: 'column',
+        paddingBottom: 'env(safe-area-inset-bottom)',
         bottom: 0,
         left: 0,
         right: 0,
@@ -30,20 +31,21 @@ export default function CartBar({ catalog }) {
         backgroundImage: noiseTexture,
       }}
     >
-      {showCart && <CartDrawer items={drawerItems} onAdd={addToCart} />}
-      {showCart && catalog && (
+      {showCart && <div className="cart-scroll"><CartDrawer items={drawerItems} onAdd={addToCart} />
+      {catalog && (
         <CartRecommendations catalog={catalog} onAdd={addToCart} />
-      )}
+      )}</div>}
 
       <button
+        aria-expanded={showCart}
         onClick={() => setShowCart(!showCart)}
         style={{
           ...btnReset,
-          width: '100%',
+          width: '100%', flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '16px 20px',
+          padding: '10px 14px', flexWrap:'wrap', gap:4,
           background: 'transparent',
         }}
       >
@@ -86,14 +88,14 @@ export default function CartBar({ catalog }) {
             textShadow: `0 0 10px ${colors.goldAlpha(0.2)}`,
           }}
         >
-          ${cartTotal.toFixed(2)}
+          <small style={{fontSize:15}}>Subtotal </small>${cartTotal.toFixed(2)}
         </span>
       </button>
 
       {showCart && (
         <div style={{ padding: '0 20px 16px' }}>
           <button
-            onClick={() => navigate('/checkout')}
+            onClick={() => { window.scrollTo(0, 0); navigate('/checkout'); }}
             style={{
               ...btnReset,
               width: '100%',

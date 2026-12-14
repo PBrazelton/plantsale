@@ -44,7 +44,11 @@ export function stripeChange(type, obj, order) {
   if (type === 'charge.refunded') {
     if (!obj.payment_intent || order.payment_intent !== obj.payment_intent ||
         obj.amount !== order.total_cents || !['paid','fulfilled'].includes(order.status)) return null;
-    return obj.amount_refunded === obj.amount ? {status:'refunded', refund_review:false} : {refund_review:true};
+    const cents = obj.amount_refunded;
+    if (!Number.isSafeInteger(cents) || cents <= (order.refunded_cents ?? 0) || cents > obj.amount) return null;
+    return cents === obj.amount
+      ? {status:'refunded', refunded_cents:cents, refund_review:false}
+      : {refunded_cents:cents, refund_review:true};
   }
   if (obj.metadata?.order !== order.id || obj.metadata.site !== order.site_id ||
       order.stripe_session !== obj.id || obj.amount_total !== order.total_cents ||

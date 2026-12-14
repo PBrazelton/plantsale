@@ -1,3 +1,4 @@
+import { pickupText } from '../../../lib/sale';
 import { useParams } from 'react-router-dom';
 import { useSite } from '../../../contexts/SiteContext';
 import { useSiteMembership } from '../../../hooks/useSiteMembership';
@@ -35,12 +36,15 @@ function PrintBody({ saleId, kind, role }) {
   if (error) return <CenteredMessage>Could not load orders. Retry before printing.</CenteredMessage>;
   if (!sale) return <CenteredMessage>Sale not found.</CenteredMessage>;
 
+  if (orders.some(o => o.refund_review)) {
+    return <CenteredMessage>Resolve outstanding refunds in Orders before printing.</CenteredMessage>;
+  }
   return (
     <div style={{ background: 'white', minHeight: '100vh', color: '#111', fontFamily: 'system-ui, sans-serif' }}>
       <style>{`
         @media print {
           .no-print { display: none !important; }
-          .pickup-block { page-break-inside: avoid; }
+          .pickup-block + .pickup-block { break-before: page; }
           body { margin: 0; }
         }
       `}</style>
@@ -64,14 +68,6 @@ const toolbarBtn = {
   background: 'white', cursor: 'pointer', fontSize: 14,
 };
 
-function formatPickup(sale) {
-  if (!sale.pickup_at) return null;
-  const d = new Date(sale.pickup_at);
-  const when = d.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
-    + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  return sale.pickup_location ? `${when} at ${sale.pickup_location}` : when;
-}
-
 function GrowerList({ sale, orders }) {
   const g = aggregateGrower(orders);
   return (
@@ -80,7 +76,6 @@ function GrowerList({ sale, orders }) {
       <p style={{ color: '#555', fontSize: 13, marginTop: 0 }}>
         {g.totalQty} plants across {g.orderCount} orders · generated {new Date().toLocaleDateString()}
       </p>
-      {orders.some(o => o.refund_review) && <p>Check partial refunds before sending. Original quantities are shown.</p>}
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
           <tr style={{ borderBottom: '2px solid #111', textAlign: 'left' }}>
@@ -112,38 +107,23 @@ function GrowerList({ sale, orders }) {
 }
 
 function PickupList({ sale, orders }) {
-  const customers = groupPickup(orders);
-  const pickup = formatPickup(sale);
-  return (
-    <>
-      <h1 style={{ fontSize: 22, marginBottom: 4 }}>{sale.title} — Pickup List</h1>
-      {pickup && <p style={{ color: '#555', fontSize: 13, marginTop: 0 }}>Pickup: {pickup}</p>}
-      <hr style={{ border: 'none', borderTop: '1px solid #999', margin: '12px 0' }} />
-      {customers.map(order => (
-        <div key={order.id} className="pickup-block" style={{ marginBottom: 8 }}>
-          <div style={{ fontSize: 15, fontWeight: 700 }}>
-            ☐ {order.customer_name}
-            {order.customer_email && <span style={{ fontWeight: 400 }}> — {order.customer_email}</span>}
-            {order.customer_phone && <span style={{ fontWeight: 400 }}> — {order.customer_phone}</span>}
-          </div>
-          {order.customer_notes && (
-            <div style={{ fontSize: 13, color: '#555', margin: '2px 0 0 20px' }}>Notes: "{order.customer_notes}"</div>
-          )}
-          <div style={{ margin: '8px 0 0 20px', fontSize: 14 }}>
-            {order.items.map(it => (
-              <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0', maxWidth: 460 }}>
-                <span>☐ {it.quantity}× {it.plant_name}</span>
-                <span>{dollars(it.ext_cents)}</span>
-              </div>
-            ))}
-            <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 460, borderTop: '1px solid #999', marginTop: 4, paddingTop: 4, fontWeight: 700 }}>
-              <span>Total</span>
-              <span>{dollars(order.total_cents)}</span>
-            </div>
-          </div>
-          <hr style={{ border: 'none', borderTop: '1px solid #999', margin: '12px 0' }} />
-        </div>
-      ))}
-    </>
-  );
+  return groupPickup(orders).map(order => {
+    const pack = order.items.filter(i => i.pack_qty > 0);
+    const missing = order.items.filter(i => i.refunded_qty > 0);
+    return <section className="pickup-block" key={order.id} style={{overflowWrap:'anywhere', borderBottom:'1px dashed', paddingBottom:24}}>
+      <p>{sale.title} · Order #{order.id.slice(0, 8)}</p>
+      <h2 style={{margin:'12px 0'}}>{order.pickup_label || order.customer_name}</h2>
+      <b>{order.customer_name}</b> · {order.customer_email} {order.customer_phone}
+      <p>{pickupText(sale)} {sale.pickup_info}</p>
+      {order.customer_notes && <p>Notes: {order.customer_notes}</p>}
+      <h3>Pack {pack.reduce((n,i) => n + i.pack_qty, 0)} plants</h3>
+      {pack.map(i => <p key={i.id}>☐ {i.pack_qty} × {i.plant_name}</p>)}
+      {order.refunded_cents > 0 && <div style={{border:'2px solid', padding:12, breakInside:'avoid'}}>
+        <strong>Already refunded · {dollars(order.refunded_cents)}</strong>
+        {missing.map(i => <div key={i.id}>Leave out: {i.refunded_qty} × {i.plant_name}</div>)}
+      </div>}
+      <p>Paid {dollars(order.total_cents - (order.refunded_cents || 0))} after refunds · {order.payment_method === 'stripe' ? 'Card' : 'Recorded payment'}</p>
+      <b>{order.status === 'fulfilled' ? 'Already collected' : '☐ Collected by ______________________'}</b>
+    </section>;
+  });
 }

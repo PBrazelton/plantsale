@@ -40,6 +40,11 @@ export default function SaleExports({ sale, role }) {
   if (loading) return <Card><p style={{ color: colors.textMuted }}>Loading…</p></Card>;
 
   if (error) return <Card>Could not load orders. Retry before exporting.</Card>;
+  const unresolved = orders.filter(o => o.refund_review);
+  if (unresolved.length) return <Card>
+    <SectionHeading>Check refunds before exporting</SectionHeading>
+    <p role="alert">Open Orders and match shortages to refunds for {unresolved.map(o => '#' + o.id.slice(0,8)).join(', ')}. Then return here for updated lists.</p>
+  </Card>;
   const counts = Object.entries(grower.countsByStatus)
     .map(([s, n]) => `${n} ${s}`)
     .join(' · ');
@@ -48,11 +53,10 @@ export default function SaleExports({ sale, role }) {
     <>
       <Card>
         <SectionHeading>Grower list</SectionHeading>
-        {orders.some(o => o.refund_review) && <p role="alert">Partial refunds are included at original quantities. Review affected orders before sending.</p>}
         {orders.some(o => o.email_error) && <p role="alert">Some confirmations were not sent. Check the Orders tab for follow-up.</p>}
         <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
           {grower.totalQty} plants across {grower.orderCount} orders
-          {counts && <> ({counts})</>} · total {dollars(grower.totalCents)}.
+          {counts && <> ({counts})</>} · plant subtotal {dollars(grower.totalCents)}.
           Only paid and fulfilled orders count. {orders.filter(o => o.status === 'pending').length} pending.
         </p>
         <strong>Buy {grower.totalBuy} plants including {grower.totalExtra} extras</strong>
@@ -100,7 +104,7 @@ export default function SaleExports({ sale, role }) {
       <Card>
         <SectionHeading>Pickup list</SectionHeading>
         <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
-          Printable per-customer checklist for pickup-day volunteers ({pickupCount} customers).
+          One packing sheet per order, including bag labels and refunded items ({pickupCount} orders).
         </p>
         <Button
           variant="muted"

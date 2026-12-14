@@ -394,5 +394,32 @@
     "photo": "https://www.inaturalist.org/photos/50693835",
     "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/50693835/medium.jpeg",
     "sha256": "72ef054dd102008db5b0c865b916c7cbc5023d8427b6b3ff5677b3b817e51623"
+  },
+  "Osmundastrum cinnamomeum": {
+    "path": "/catalog/unity-2027/osmundastrum-cinnamomeum.jpg",
+    "license": "CC0",
+    "taxon": "Osmundastrum cinnamomeum",
+    "observation": "https://www.inaturalist.org/observations/49620575",
+    "photo": "https://www.inaturalist.org/photos/78770256",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/78770256/medium.jpg",
+    "sha256": "3a32f31d4f7f851cf4a771ae181ed2cd2d9c4c16e519554d2e4713b67a9e6362"
+  },
+  "Amelanchier laevis": {
+    "path": "/catalog/unity-2027/amelanchier-laevis.jpg",
+    "license": "CC0",
+    "taxon": "Amelanchier laevis",
+    "observation": "https://www.inaturalist.org/observations/68992290",
+    "photo": "https://www.inaturalist.org/photos/111848754",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/111848754/medium.jpg",
+    "sha256": "be6c005ad18e306340b55a7eabdc4f49995e59e0bb4dfe9ec56034093ac806b9"
+  },
+  "Agastache foeniculum": {
+    "path": "/catalog/unity-2027/agastache-foeniculum.jpg",
+    "license": "CC0",
+    "taxon": "Agastache foeniculum",
+    "observation": "http://www.inaturalist.org/observations/3802699",
+    "photo": "https://www.inaturalist.org/photos/4442312",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/4442312/medium.jpeg",
+    "sha256": "6f77faee1487872cf0d6ade3647e85af7d1b66c963daeeadd813a459e1fc79cc"
   }
 }

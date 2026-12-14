@@ -1,3 +1,5 @@
+import { pickupText } from '../lib/sale.js';
+import { dollars } from '../lib/exports.js';
 import { createClient } from '@supabase/supabase-js';
 import { fingerprint, sessionForm, stripeChange, verifyStripe } from './payments.js';
 
@@ -50,6 +52,8 @@ export function validCart(b) {
     typeof b.customer_email === 'string' && b.customer_email.length <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.customer_email) &&
     (b.customer_phone == null || (typeof b.customer_phone === 'string' && b.customer_phone.length <= 50)) &&
+    (b.pickup_label == null || (typeof b.pickup_label === 'string' && b.pickup_label.length <= 80 && !/[\r\n]/.test(b.pickup_label))) &&
+    (b.expected_total == null || (Number.isSafeInteger(b.expected_total) && b.expected_total > 0)) &&
     Array.isArray(b.items) && b.items.length && b.items.length <= 500 &&
     b.items.every(i => i && uuid.test(i.sale_plant_id) && Number.isInteger(i.quantity) &&
       i.quantity > 0 && i.quantity <= 999 && Number.isSafeInteger(i.price_cents) && i.price_cents > 0) &&
@@ -67,6 +71,7 @@ async function checkout(db, configs, env, b) {
   const {data:order,error} = await db.rpc('reserve_order',{
     p_site_id:site.id, p_sale_id:b.sale_id, p_method:b.method, p_key:b.key, p_hash:await fingerprint(b),
     p_name:b.customer_name, p_email:b.customer_email, p_phone:b.customer_phone ?? null, p_items:b.items,
+    p_label:b.pickup_label || null, p_expected_total:b.expected_total ?? null,
   });
   if (error) return fail(error.code === 'P0001' ? error.message : 'Please review your order',409);
   if (b.method === 'offline' || order.status !== 'pending') {
@@ -118,12 +123,15 @@ async function receipt(db, order, config, env) {
   let sent = false;
   if (config.from && env.RESEND_API_KEY) {
     try {
-      const sale = await read(db.from('sales').select('title,pickup_at,pickup_location,pickup_info').eq('id',order.sale_id).single());
+      const sale = await read(db.from('sales').select('title,pickup_at,pickup_end_at,pickup_estimate,pickup_location,pickup_info,sale_timezone').eq('id',order.sale_id).single());
       const items = await read(db.from('order_items').select('quantity,plant_name,unit_price_cents').eq('order_id',order.id).order('id'));
-      const pickup = new Date(sale.pickup_at).toLocaleString('en-US',{timeZone:config.timezone || 'UTC',timeZoneName:'short'});
+      const pickup = pickupText(sale, config.timezone || 'UTC');
       const text = [sale.title, order.status === 'pending' ? 'Payment due offline. Contact the organizer to arrange payment.' : 'Paid',
         ...items.map(i=>i.quantity+' × '+i.plant_name+' $'+(i.quantity*i.unit_price_cents/100).toFixed(2)),
-        'Total $'+(order.total_cents/100).toFixed(2), 'Pickup '+pickup+' at '+sale.pickup_location, sale.pickup_info].join('\n');
+        order.tax_cents && 'Sales tax ' + dollars(order.tax_cents),
+        order.service_cents && 'Service charge ' + dollars(order.service_cents),
+        'Total ' + dollars(order.total_cents), order.pickup_label && 'Bag label: ' + order.pickup_label,
+        pickup, sale.pickup_info].filter(Boolean).join('\n');
       const res = await fetch('https://api.resend.com/emails',{method:'POST',
         headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'order/'+order.id},
         body:JSON.stringify({from:config.from,to:[order.customer_email],subject:'Plant order #'+order.id.slice(0,8),text}),

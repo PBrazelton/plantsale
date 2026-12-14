@@ -1,5 +1,5 @@
 // Usage: pdftotext -layout ORDER-FORM-2027.pdf - | node scripts/price-draft.mjs
-import {reviewed} from './lib/unity-2027.mjs';
+import { additions, reviewed } from './lib/unity-2027.mjs';
 import fs from 'node:fs';
 import { readSquareCatalog } from './lib/catalog-parsers.mjs';
 
@@ -16,7 +16,7 @@ const sections = [
   ['jumbo',840,1,[...cells(294,313), ...cells(359,367,true)]],
   ['shrub',870,1,cells(325,357)],
 ];
-const catalog = readSquareCatalog('specs/files/ML3GPACXMCY5R_catalog-2026-04-06-1946.xlsx');
+const catalog = readSquareCatalog('specs/files/ML3GPACXMCY5R_catalog-2026-04-06-1946.xlsx').concat(additions);
 const rows = catalog.map(p => {
   const review = reviewed.get(p.sort_order);
   const size = review?.size ?? (p.is_jumbo ? 'jumbo' : 'regular');
@@ -25,7 +25,7 @@ const rows = catalog.map(p => {
     const {line,species,note} = review;
     if (line && !form[line-1]?.includes('___')) throw Error('Order form changed at line '+line);
     const count = size === 'regular' ? 18 : 1;
-    const cents = size === 'regular' ? 3880 : size === 'shrub' ? 870 : species === 'Carex pensylvanica' ? 840 : 735;
+    const cents = size === 'regular' ? (p.category === 'ferns' ? 5565 : 3880) : size === 'shrub' ? 870 : species === 'Carex pensylvanica' ? 840 : 735;
     const page = line && form.slice(0,line).join('\n').split('\f').length;
     return [p.common_name,species,size,line ? (cents/100).toFixed(2) : '',line ? count : '',
       line ? (Math.round(cents/count)/100).toFixed(2) : '',

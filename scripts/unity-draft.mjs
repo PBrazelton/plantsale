@@ -3,9 +3,9 @@ import XLSX from 'xlsx';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { readSquareCatalog } from './lib/catalog-parsers.mjs';
-import { reviewed } from './lib/unity-2027.mjs';
+import { additions, reviewed } from './lib/unity-2027.mjs';
 
-const source = readSquareCatalog('specs/files/ML3GPACXMCY5R_catalog-2026-04-06-1946.xlsx');
+const source = readSquareCatalog('specs/files/ML3GPACXMCY5R_catalog-2026-04-06-1946.xlsx').concat(additions);
 const csv = fs.readFileSync('drafts/unity-2027.csv','utf8');
 const rows = XLSX.utils.sheet_to_json(XLSX.read(csv,{type:'string',raw:true}).Sheets.Sheet1);
 const photos = JSON.parse(fs.readFileSync('drafts/unity-2027-photos.json','utf8'));
@@ -21,7 +21,7 @@ export const catalog = rows.map(row => {
     throw Error('Check source identity for row ' + id);
   }
   seen.add(id);
-  if (manual && (!photo || photo.license !== 'CC0' || !/^\/catalog\/unity-2027\/[a-z-]+\.jpg$/.test(photo.path) ||
+  if ((manual || photo) && (!photo || photo.license !== 'CC0' || !/^\/catalog\/unity-2027\/[a-z-]+\.jpg$/.test(photo.path) ||
       createHash('sha256').update(fs.readFileSync('public'+photo.path)).digest('hex') !== photo.sha256)) {
     throw Error('Check photo rights or file for ' + row.common_name);
   }
@@ -67,8 +67,8 @@ begin
   if exists(select 1 from sales where site_id=tenant and title='Spring 2027 Native Plant Group Buy') then
     raise exception 'Spring draft already exists';
   end if;
-  insert into sales(site_id,title,grower_name,grower_notes,regular_min,jumbo_min,regular_pack,jumbo_pack)
-  values(tenant,'Spring 2027 Native Plant Group Buy','Glacial Ridge Growers',
+  insert into sales(site_id,title,checkout_mode,pickup_estimate,pickup_location,sale_timezone,grower_name,grower_notes,regular_min,jumbo_min,regular_pack,jumbo_pack)
+  values(tenant,'Spring 2027 Native Plant Group Buy','stripe','June 2027','Unity Church, St. Paul','America/Chicago','Glacial Ridge Growers',
     'Verify June delivery and half-flat availability, 8-flat minimum, surcharge, freight, tax and final prices. Check jumbo availability around June 15. Confirm woody stock and unlisted sizes separately.',3,1,9,4)
   returning id into target;
   for item in select * from jsonb_to_recordset(${literal(catalog)})

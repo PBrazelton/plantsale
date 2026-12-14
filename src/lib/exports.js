@@ -25,11 +25,13 @@ export function aggregateGrower(orders) {
   const groups = new Map();
   for (const order of included) {
     for (const item of order.order_items || []) {
+      const quantity = item.quantity - (item.short_qty ?? 0);
+      if (!quantity) continue;
       const pack = item.pack_size ?? 1;
       const key = JSON.stringify([item.plant_name, pack]);
       const g = groups.get(key) ?? { plant_name: item.plant_name, pack, quantity: 0, ext_cents: 0 };
-      g.quantity += item.quantity;
-      g.ext_cents += item.quantity * item.unit_price_cents;
+      g.quantity += quantity;
+      g.ext_cents += quantity * item.unit_price_cents;
       groups.set(key, g);
     }
   }
@@ -77,7 +79,8 @@ export function groupPickup(orders) {
       ...o,
       items: (o.order_items || []).map(it => ({
         ...it,
-        ext_cents: it.quantity * it.unit_price_cents,
+        pack_qty: it.quantity - (it.short_qty ?? 0),
+        ext_cents: (it.quantity - (it.short_qty ?? 0)) * it.unit_price_cents,
       })),
     }))
     .sort((a, b) => (a.customer_name || '').localeCompare(b.customer_name || ''));

@@ -1,3 +1,5 @@
+import { pickupText, saleTotal } from '../lib/sale';
+import { dollars } from '../lib/exports';
 import { canOrder } from '../lib/cart';
 import { fingerprint } from '../api/payments';
 import { useState } from 'react';
@@ -14,6 +16,7 @@ export default function Checkout() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [label, setLabel] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -66,6 +69,7 @@ export default function Checkout() {
     );
   }
 
+  const amounts = saleTotal(Math.round(cartTotal * 100), sale);
   async function handleSubmit(e) {
     e.preventDefault();
     if (!sale) {
@@ -84,6 +88,7 @@ export default function Checkout() {
     try {
       const payload = {
         site_id: site.id, sale_id: sale.id, method,
+        pickup_label: label.trim() || null, expected_total: amounts.total,
         customer_name: name.trim(), customer_email: email.trim(), customer_phone: phone.trim() || null,
         items: cartItems.map(i => ({
           sale_plant_id: i.salePlantId, quantity: i.quantity, price_cents: Math.round(i.price * 100),
@@ -104,7 +109,7 @@ export default function Checkout() {
         return;
       }
       sessionStorage.setItem('order:' + data.order_id, JSON.stringify({
-        attempt, key, siteId: site.id, saleId: sale.id, method, emailed: data.emailed,
+        attempt, key, siteId: site.id, saleId: sale.id, method, emailed: data.emailed, pickup: pickupText(sale),
       }));
       if (data.url) {
         window.location.assign(data.url);
@@ -127,7 +132,7 @@ export default function Checkout() {
     fontFamily: fonts.body,
     fontSize: size.fontMd,
     background: colors.cardBg,
-    outline: 'none',
+    marginTop: 5,
   };
 
   return (
@@ -139,14 +144,15 @@ export default function Checkout() {
         padding: '20px 16px',
       }}
     >
+      <main className="buyer-form" style={{maxWidth:560, margin:'auto', color:colors.textDark, lineHeight:1.45}}>
       <button
         onClick={() => navigate('/')}
         style={{
-          ...btnReset,
+          ...btnReset, minHeight:48,
           background: 'none',
           fontSize: size.fontMd,
           color: colors.textMuted,
-          marginBottom: 20,
+          marginBottom: 8,
         }}
       >
         {'\u2190'} Back to Shop
@@ -160,7 +166,7 @@ export default function Checkout() {
           margin: '0 0 24px',
         }}
       >
-        Checkout
+        Review your order
       </h1>
 
       <div
@@ -190,6 +196,11 @@ export default function Checkout() {
             </span>
           </div>
         ))}
+        {amounts.tax + amounts.service > 0 && [
+          ['Plant subtotal', amounts.subtotal], ['Sales tax', amounts.tax], ['Service charge', amounts.service],
+        ].map(([title, cents]) => cents > 0 && <div key={title} style={{display:'flex', justifyContent:'space-between', paddingTop:8}}>
+          <span>{title}</span><span>{dollars(cents)}</span>
+        </div>)}
         <div
           style={{
             display: 'flex',
@@ -201,12 +212,12 @@ export default function Checkout() {
           }}
         >
           <span>Total</span>
-          <span>${cartTotal.toFixed(2)}</span>
+          <span>{dollars(amounts.total)}</span>
         </div>
       </div>
 
       <form onSubmit={handleSubmit}>
-        <p>Pickup {new Date(sale.pickup_at).toLocaleString()} at {sale.pickup_location}. {sale.pickup_info}</p>
+        <p>{pickupText(sale)} {sale.pickup_info}</p>
         {sale.checkout_mode === 'both' && <label>Payment
           <select style={inputStyle} value={method} onChange={e=>setOffline(e.target.value === 'offline')}>
             <option value="stripe">Card via Stripe</option>
@@ -216,12 +227,14 @@ export default function Checkout() {
         <p>{method === 'stripe' ? 'You’ll continue to Stripe to pay by card.' :
           'No charge today. Arrange payment with the organizer. Only paid orders go to the grower.'}</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
-          <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required style={inputStyle} />
-          <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required style={inputStyle} />
-          <input type="tel" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} />
+          <label>Your name<input type="text" autoComplete="name" maxLength={150} value={name} onChange={e => setName(e.target.value)} required style={inputStyle} /></label>
+          <label>Email address<input type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required style={inputStyle} /></label>
+          <label>Phone number (optional)<input type="tel" autoComplete="tel" maxLength={50} value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} /></label>
+          <label>Pickup label (optional)<input type="text" placeholder="e.g. School garden" maxLength={80} value={label} onChange={e => setLabel(e.target.value)} style={inputStyle} /></label>
+          <div>Placing several orders? Add a label so volunteers can pack each one separately.</div>
         </div>
         {error && (
-          <div style={{ padding: '12px 14px', marginBottom: 16, background: '#F7E6E6', color: '#8A3A3A', borderRadius: size.radius, fontSize: size.fontSm }}>
+          <div role="alert" style={{ padding: '12px 14px', marginBottom: 16, background: '#F7E6E6', color: '#8A3A3A', borderRadius: size.radius, fontSize: size.fontSm }}>
             {error}
           </div>
         )}
@@ -242,9 +255,10 @@ export default function Checkout() {
             letterSpacing: '0.03em',
           }}
         >
-          {loading ? 'Processing...' : method === 'stripe' ? 'Continue to Stripe' : 'Reserve for offline payment'}
+          {loading ? 'Processing...' : method === 'stripe' ? 'Continue to card payment' : 'Reserve for offline payment'}
         </button>
       </form>
+      </main>
     </div>
   );
 }

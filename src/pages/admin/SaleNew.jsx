@@ -18,7 +18,7 @@ export default function SaleNew() {
 
   const [form, setForm] = useState({
     title: '', description: '', opens: '', closes: '', pickupAt: '',
-    pickupLocation: '', growerName: '',
+    estimate: '', pickupLocation: '', growerName: '',
   });
   const [cloneFrom, setCloneFrom] = useState('');
   const [error, setError] = useState(null);
@@ -42,6 +42,8 @@ export default function SaleNew() {
         status: 'draft',
         order_opens_at: toIso(form.opens),
         order_closes_at: toIso(form.closes),
+        pickup_estimate: form.estimate.trim() || null,
+        sale_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         pickup_at: toIso(form.pickupAt),
         pickup_location: form.pickupLocation.trim() || null,
         grower_name: form.growerName.trim() || null,
@@ -85,7 +87,10 @@ export default function SaleNew() {
       <Field label="Ordering closes">
         <TextInput type="datetime-local" value={form.closes} onChange={set('closes')} />
       </Field>
-      <Field label="Pickup day">
+      <Field label="Tentative pickup window">
+        <TextInput value={form.estimate} placeholder="June 2027" onChange={set('estimate')} />
+      </Field>
+      <Field label="Confirmed pickup start (replaces estimate)">
         <TextInput type="datetime-local" value={form.pickupAt} onChange={set('pickupAt')} />
       </Field>
       <Field label="Pickup location">

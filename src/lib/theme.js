@@ -39,8 +39,8 @@ export const UNITY_THEME = {
   radius: { card: 4, button: 6, input: 8 },
   shadow: { card: '2px 3px 0 #C4B896, 0 4px 12px rgba(60,45,20,0.12)' },
   headerCopy: {
-    kicker: '✦  Unity Church Fundraiser  ✦',
-    heading: 'Native Plant Sale',
+    kicker: 'Unity Church',
+    heading: 'Native Plant Group Buy',
     subheading: 'Minnesota-grown natives for your garden',
   },
 };
@@ -178,6 +178,10 @@ export function buildThemeVars(theme) {
 export function resolveSiteTheme(site) {
   const overrides = site?.theme && isObject(site.theme) ? site.theme : {};
   const merged = mergeTheme(UNITY_THEME, overrides);
+  if (site?.slug === 'unity-church' && overrides.headerCopy?.kicker === '✦  Unity Church Fundraiser  ✦') {
+    merged.headerCopy.kicker = 'Unity Church';
+    if (merged.headerCopy.heading === 'Native Plant Sale') merged.headerCopy.heading = UNITY_THEME.headerCopy.heading;
+  }
   if (!overrides.headerCopy) {
     merged.headerCopy = {
       kicker: '',

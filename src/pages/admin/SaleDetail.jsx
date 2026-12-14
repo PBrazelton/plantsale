@@ -1,3 +1,4 @@
+import { pickupText } from '../../lib/sale';
 import { useMemo, useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSale, ALLOWED_TRANSITIONS } from '../../hooks/useSale';
@@ -42,8 +43,8 @@ export default function SaleDetail() {
   function preflight(target) {
     if (!['preview', 'open'].includes(target)) return null;
     const problems = [];
-    if (!sale.order_opens_at || !sale.order_closes_at || !sale.pickup_at || !sale.pickup_location) {
-      problems.push('set the sale dates and pickup details (Details tab)');
+    if (!sale.order_opens_at || !sale.order_closes_at || (!sale.pickup_at && !sale.pickup_estimate) || !sale.pickup_location) {
+      problems.push('set ordering dates, pickup location and an estimate or exact pickup time (Details tab)');
     }
     if (availableCount < 3) problems.push(`add at least 3 available plants (currently ${availableCount})`);
     if (!site?.is_published) problems.push('publish the site (Settings)');
@@ -104,7 +105,7 @@ export default function SaleDetail() {
       </Card>
 
       {/* Exports are owner/admin-only per the capability matrix. */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 16 }}>
+      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 16 }}>
         {['plants', 'orders', ...(canManage ? ['exports'] : []), 'details'].map(t => (
           <button
             key={t}
@@ -374,6 +375,9 @@ function DetailsTab({ sale, canManage, updateSale }) {
     description: sale.description || '',
     opens: toLocalInput(sale.order_opens_at),
     closes: toLocalInput(sale.order_closes_at),
+    tax: sale.tax_percent ?? 0, service: sale.service_percent ?? 0,
+    estimate: sale.pickup_estimate || '',
+    pickupEnd: toLocalInput(sale.pickup_end_at),
     pickupAt: toLocalInput(sale.pickup_at),
     pickupLocation: sale.pickup_location || '',
     pickupInfo: sale.pickup_info || '',
@@ -390,10 +394,18 @@ function DetailsTab({ sale, canManage, updateSale }) {
   async function handleSave() {
     setSaving(true);
     setError(null);
-    // Non-draft sales can't null their schedule (DB CHECK) — the inputs
-    // are required in that state, so empty values are rejected here.
-    if (!isDraft && (!form.opens || !form.closes || !form.pickupAt || !form.pickupLocation.trim())) {
-      setError('An announced sale must keep its dates and pickup location. Move it back to draft to clear them.');
+    if ([form.tax, form.service].some(rate => !/^\d+(\.\d{1,3})?$/.test(rate) || Number(rate)>100)) {
+      setError('Use percentages from 0 to 100 with at most three decimal places.');
+      setSaving(false);
+      return;
+    }
+    if (form.pickupEnd && (!form.pickupAt || form.pickupEnd <= form.pickupAt)) {
+      setError('Choose a pickup end after the start time.');
+      setSaving(false);
+      return;
+    }
+    if (!isDraft && (!form.opens || !form.closes || (!form.pickupAt && !form.estimate.trim()) || !form.pickupLocation.trim())) {
+      setError('Enter ordering dates, a pickup location and either a tentative window or a confirmed start.');
       setSaving(false);
       return;
     }
@@ -405,6 +417,10 @@ function DetailsTab({ sale, canManage, updateSale }) {
       description: form.description.trim() || null,
       order_opens_at: form.opens ? new Date(form.opens).toISOString() : null,
       order_closes_at: form.closes ? new Date(form.closes).toISOString() : null,
+      tax_percent: Number(form.tax), service_percent: Number(form.service),
+      sale_timezone: sale.sale_timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+      pickup_estimate: form.estimate.trim() || null,
+      pickup_end_at: form.pickupEnd ? new Date(form.pickupEnd).toISOString() : null,
       pickup_at: form.pickupAt ? new Date(form.pickupAt).toISOString() : null,
       pickup_location: form.pickupLocation.trim() || null,
       pickup_info: form.pickupInfo.trim() || null,
@@ -422,7 +438,7 @@ function DetailsTab({ sale, canManage, updateSale }) {
         <SectionHeading>Details</SectionHeading>
         <p style={{ color: colors.textMuted }}>
           {sale.order_opens_at ? `Orders ${new Date(sale.order_opens_at).toLocaleString()} – ${new Date(sale.order_closes_at).toLocaleString()}. ` : 'No dates set. '}
-          {sale.pickup_at && `Pickup ${new Date(sale.pickup_at).toLocaleString()} at ${sale.pickup_location}.`}
+          {pickupText(sale)}
         </p>
       </Card>
     );
@@ -433,9 +449,13 @@ function DetailsTab({ sale, canManage, updateSale }) {
       <SectionHeading>Details</SectionHeading>
       <Field label="Title"><TextInput value={form.title} onChange={set('title')} /></Field>
       <Field label="Description"><TextArea value={form.description} onChange={set('description')} /></Field>
+      <p>Enter dates in this device’s time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Buyers see {sale.sale_timezone || Intl.DateTimeFormat().resolvedOptions().timeZone}.</p>
       <Field label="Ordering opens"><TextInput type="datetime-local" value={form.opens} onChange={set('opens')} required={!isDraft} /></Field>
       <Field label="Ordering closes"><TextInput type="datetime-local" value={form.closes} onChange={set('closes')} required={!isDraft} /></Field>
-      <Field label="Pickup day"><TextInput type="datetime-local" value={form.pickupAt} onChange={set('pickupAt')} required={!isDraft} /></Field>
+      <Field label="Tentative pickup window"><TextInput value={form.estimate} placeholder="June 2027" onChange={set('estimate')} /></Field>
+      <Field label="Confirmed pickup start (replaces estimate)"><TextInput type="datetime-local" value={form.pickupAt} onChange={set('pickupAt')} /></Field>
+      <Field label="Pickup end (optional)"><TextInput type="datetime-local" value={form.pickupEnd} onChange={set('pickupEnd')} /></Field>
+      <p>After confirming pickup, email existing buyers separately. Saving updates the site and new receipts.</p>
       <Field label="Pickup location"><TextInput value={form.pickupLocation} onChange={set('pickupLocation')} required={!isDraft} /></Field>
       <Field label="Pickup info shown to buyers (optional)"><TextArea value={form.pickupInfo} onChange={set('pickupInfo')} /></Field>
       <Field label="Checkout">
@@ -446,6 +466,10 @@ function DetailsTab({ sale, canManage, updateSale }) {
           <option value="both">Stripe or offline</option>
         </Select>
       </Field>
+      <SectionHeading>Charges</SectionHeading>
+      <p>Both rates apply separately to the plant subtotal for all payment methods. Leave at zero unless approved.</p>
+      <Field label="Sales tax (%)"><TextInput type="number" min="0" max="100" step="0.001" value={form.tax} onChange={set('tax')} /></Field>
+      <Field label="Service charge (%)"><TextInput type="number" min="0" max="100" step="0.001" value={form.service} onChange={set('service')} /></Field>
       <SectionHeading>Quantities per variety</SectionHeading>
       <p>Buyers may add singles above the minimum. Only the grower list rounds up to packs. Pack sizes lock after the first order.</p>
       {['regular','jumbo'].map(kind => <div key={kind} style={{display:'flex', gap:12}}>

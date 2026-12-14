@@ -1,12 +1,13 @@
 // Order list + row, moved from the original Admin.jsx. Used by the
 // dashboard and the sale-detail Orders tab.
 
+import Shortages from './Shortages';
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { colors, size, btnReset } from '../../lib/tokens';
 import { styles } from './ui';
 
-export const ORDER_STATUS_LABELS = {
+const ORDER_STATUS_LABELS = {
   pending: 'Pending',
   paid: 'Paid',
   fulfilled: 'Fulfilled',
@@ -14,7 +15,7 @@ export const ORDER_STATUS_LABELS = {
   refunded: 'Refunded',
 };
 
-export function maskName(name) {
+function maskName(name) {
   if (!name) return '—';
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0][0] + '.';
@@ -37,12 +38,13 @@ export default function OrderList({ orders, loading, canSeePII, canManage, onCha
       order={order}
       canSeePII={canSeePII}
       canManage={canManage}
+      onChanged={onChanged}
       onStatus={status => changeStatus(order, status)}
     />
   ));
 }
 
-export function OrderRow({ order, canSeePII, canManage, onStatus }) {
+export function OrderRow({ order, canSeePII, canManage, onChanged, onStatus }) {
   const [expanded, setExpanded] = useState(false);
   const items = order.order_items || [];
   // Viewers get server-masked names (orders_masked view); the client
@@ -53,7 +55,8 @@ export function OrderRow({ order, canSeePII, canManage, onStatus }) {
     <div style={{ borderBottom: `1px dashed ${colors.borderLight}`, padding: '14px 0' }}>
       <button onClick={() => setExpanded((v) => !v)} style={{ ...btnReset, display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', background: 'none' }}>
         <div>
-          <div style={{ fontWeight: 600, fontSize: size.fontMd, color: colors.textDark }}>{displayName}</div>
+          <div style={{ fontWeight: 600, fontSize: size.fontMd, color: colors.textDark }}>{displayName}{canSeePII && order.pickup_label && ' · ' + order.pickup_label}</div>
+          {canManage && <div>#{order.id.slice(0,8)}{order.refund_review && <strong> · Review refund</strong>}</div>}
           <div style={{ fontSize: size.fontSm, color: colors.textMuted }}>
             {canSeePII && order.customer_email && <>{order.customer_email} · </>}
             {new Date(order.created_at).toLocaleDateString()} · {order.item_count} {order.item_count === 1 ? 'plant' : 'plants'}
@@ -77,20 +80,24 @@ export function OrderRow({ order, canSeePII, canManage, onStatus }) {
           )}
           {items.map((it) => (
             <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: size.fontSm }}>
-              <span>{it.quantity}× {it.plant_name}</span>
+              <span>{it.quantity}× {it.plant_name}{it.short_qty > 0 && <> · {it.short_qty} unavailable · {it.refunded_qty} refunded</>}</span>
               <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', color: colors.textMuted }}>${((it.unit_price_cents * it.quantity) / 100).toFixed(2)}</span>
             </div>
           ))}
           {canManage && <>
             <p>#{order.id.slice(0,8)} · {order.payment_method || 'Legacy'}
               {order.email_error && ' · Email not sent, follow up manually'}
-              {order.refund_review && ' · Partial refund, reconcile before export'}
+              {order.tax_cents > 0 && ' · Tax $' + (order.tax_cents/100).toFixed(2)}
+              {order.service_cents > 0 && ' · Service $' + (order.service_cents/100).toFixed(2)}
+              {order.refunded_cents > 0 && ' · Refunded $' + (order.refunded_cents/100).toFixed(2)}
             </p>
             {order.payment_method === 'offline' && order.status === 'pending' && <>
               <button onClick={()=>onStatus('paid')} style={styles.buttonPrimary}>Record payment</button>
               <button onClick={()=>onStatus('cancelled')} style={styles.buttonMuted}>Cancel reservation</button>
             </>}
-            {order.status === 'paid' && <button onClick={()=>onStatus('fulfilled')} style={styles.buttonPrimary}>Mark fulfilled</button>}
+            {order.payment_method && ['paid','fulfilled'].includes(order.status) &&
+              <Shortages key={order.allocation_version} order={order} onChanged={onChanged} />}
+            {order.status === 'paid' && !order.refund_review && <button onClick={()=>onStatus('fulfilled')} style={styles.buttonPrimary}>Mark fulfilled</button>}
             {order.payment_method === 'offline' && ['paid','fulfilled'].includes(order.status) &&
               <button onClick={()=>onStatus('refunded')} style={styles.buttonMuted}>Record full refund</button>}
           </>}

@@ -7,9 +7,9 @@ import { reviewed } from '../scripts/lib/unity-2027.mjs';
 test('catalog supplement preserves every size and pins a CC0 image for each held row', () => {
   const photos = JSON.parse(fs.readFileSync('drafts/unity-2027-photos.json','utf8'));
   const added = catalog.filter(r => reviewed.has(r.sort_order));
-  assert.equal(added.length, 48);
-  assert.equal(new Set(added.map(r => r.photo)).size, 44);
-  assert.equal(new Set(catalog.map(r => [r.botanical_name,r.category,r.is_jumbo].join('|'))).size,231);
+  assert.equal(added.length, 50);
+  assert.equal(new Set(added.map(r => r.photo)).size, 46);
+  assert.equal(new Set(catalog.map(r => [r.botanical_name,r.category,r.is_jumbo].join('|'))).size,233);
   for (const row of added) {
     const image = photos[row.botanical_name];
     assert.equal(image.license, 'CC0');
@@ -18,7 +18,7 @@ test('catalog supplement preserves every size and pins a CC0 image for each held
     assert.match(image.observation, /^https:\/\/www\.inaturalist\.org\/observations\/\d+$/);
     assert.equal(fs.readFileSync('public'+row.photo).readUInt16BE(0), 0xffd8);
   }
-  assert.equal(added.filter(r => r.available).length, 17);
-  assert.equal(added.filter(r => r.category === 'shrubs-trees' && !r.available).length,14);
+  assert.equal(added.filter(r => r.available).length, 18);
+  assert.equal(added.filter(r => r.category === 'shrubs-trees' && !r.available).length,15);
   assert.ok(added.filter(r => !r.available).every(r => r.cents === null));
 });

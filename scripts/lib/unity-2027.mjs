@@ -2,7 +2,14 @@
 // Each key is the source XLSX sort_order. Form line numbers refer to the
 // two-column pdftotext -layout output used by price-draft.mjs, pages 2–6.
 // No form reference means the exact variety/size is absent or uncertain.
+// Two additions after the April Square export. Keep synthetic IDs stable.
+export const additions = [
+  {sort_order:232, common_name:'Cinnamon Fern', botanical_name:'Osmundastrum cinnamomeum', category:'ferns', is_pollinator_plant:false},
+  {sort_order:233, common_name:'Allegheny Serviceberry', botanical_name:'Amelanchier laevis', category:'shrubs-trees', is_pollinator_plant:true},
+];
 const records = [
+  [232, additions[0].botanical_name, 72, 'regular'],
+  [233, additions[1].botanical_name, 329, 'shrub'],
   [1, 'Viburnum trilobum', 354, 'shrub'],
   [4, 'Osmorhiza longistylis', 86],
   [11, 'Aronia melanocarpa', 331, 'shrub'],

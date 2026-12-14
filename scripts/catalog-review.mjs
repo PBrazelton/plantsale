@@ -46,7 +46,7 @@ footer{margin-top:14px;font-size:13px} article p{font-size:14px;margin-bottom:0}
 @media print{nav{display:none}main{grid-template-columns:repeat(3,1fr)}img{max-height:110px} article{font-size:12px}h3{font-size:16px}}
 </style>
 <header><small>Unity · Spring 2027 Native Plant Group Buy</small><h1>Catalog additions</h1>
-<p>48 listings · 44 species · 17 proposed for sale. Photos show the species, not guaranteed cultivars, pot sizes or delivery condition. All photos carry the <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 dedication</a>.</p>
+<p>50 listings · 46 species · 18 proposed for sale. Photos show the species, not guaranteed cultivars, pot sizes or delivery condition. All photos carry the <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 dedication</a>.</p>
 <p><a href="https://glacialridgegrowers.com/content/ORDER-FORM-2027.pdf">2027 order form</a> · <a href="https://glacialridgegrowers.com/content/Catalogue-2027.pdf">Wholesale catalog</a></p>
 <nav>${groups.map(([,title],i)=>`<a href="#section${i}">${title}</a>`).join('')}</nav></header>
 ${groups.map(([label,title,description],i)=>{

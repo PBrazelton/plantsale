@@ -1,0 +1,104 @@
+body { margin: 0; }
+.market, .market-header {
+  font: 16px/1.4 var(--font-body, sans-serif);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.market-width { margin: auto; width: min(94%, 1160px); }
+.market-header {
+  background: var(--header-bg);
+  color: var(--header-text);
+  padding: clamp(13px, 2vw, 26px) 0;
+  border-bottom: 4px solid var(--header-accent);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+.market-header img { float: right; max-width: 20%; max-height: 64px; }
+.market-kicker {
+  font-weight: 700;
+  color: var(--header-accent);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.market-header h1 { font: 700 clamp(36px, 6vw, 48px)/1.08 var(--font-display, Georgia); margin: 4px 0 8px; text-wrap: balance; }
+.market button, .market input, .market summary { min-height: 48px; min-width: 48px; }
+.market :focus-visible, .buyer-form :focus-visible { outline: 3px solid #bb6920; outline-offset: 2px; }
+.search-tools { display: flex; gap: 8px; margin: 14px 0 2px; }
+.search-tools > div { flex: 1; min-width: 0; }
+.market .tool, .stepper button {
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-radius: var(--radius-input);
+  font: 600 16px var(--font-body);
+  padding-inline: 14px;
+  cursor: pointer;
+}
+.market .tool[aria-expanded=true], .market .add {
+  background: var(--color-accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+}
+.market .catalog-info { font-size: 15px; margin: 10px 0 14px; }
+.market .catalog-info button { text-decoration: underline; padding: 0; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.market .links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.market .links a { color: inherit; padding: 12px 0; }
+.plant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 343px), 1fr)); gap: 16px; }
+.pc { min-width: 0; }
+.plant {
+  border-radius: max(12px, var(--radius-card));
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 2px 4px #523c1712;
+  background: var(--color-surface);
+  padding: clamp(12px, 1.5vw, 18px);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font: 16px/1.4 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.plant button { cursor: pointer; }
+.plant-intro {
+  text-align: left;
+  background: transparent;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font: inherit;
+  border: none;
+  color: var(--color-ink);
+  padding: 0;
+  width: 100%;
+}
+.plant-intro strong { font-size: 21px; line-height: 1.15; display: block; }
+.plant-intro img { width: 31%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.plant-intro[aria-expanded=true] { display: block; }
+.plant-intro[aria-expanded=true] img { width: 100%; max-height: 265px; margin-bottom: 10px; object-fit: contain; }
+.plant small, .plant i { font-size: 15px; color: var(--text-muted); display: block; margin-top: 3px; }
+.plant .details { color: var(--color-accent); font-size: 15px; font-weight: 600; }
+.plant .credit { font-size: 12px; margin: -6px 0 0; }
+.sizes { margin-top: auto; }
+.size-row, .cart-line {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px; border-top: 1px dashed var(--surface-border); padding-top: 10px;
+}
+.size-row + .size-row { margin-top: 10px; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { font-size: 21px; min-height: 48px; min-width: 48px; padding: 4px 9px; }
+.stepper .remove { font-size: 15px; color: #81361c; text-decoration: underline; text-underline-offset: 3px; }
+.stepper button:disabled { opacity: .5; }
+.cart-line { color: var(--header-text); padding: 12px 0; }
+.cart-line small { display: block; font-size: 15px; }
+.cart-line > div:first-child { flex: 1 1 150px; }
+.cart-line .stepper { margin-left: auto; }
+.market .cart-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+@media (max-width: 540px) {
+  .market .tool { padding-inline: 10px; }
+  .market .search-tools input { font-size: 16px; }
+  .plant-intro strong { font-size: 19px; }
+}

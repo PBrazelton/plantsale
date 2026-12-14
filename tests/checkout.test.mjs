@@ -122,3 +122,44 @@ test('Worker through Stripe session, verified webhook, retry after email failure
   assert.equal((await notify()).status,200);
   assert.equal(emails,2);
 });
+
+import {groupSizes} from '../src/lib/cart.js';
+import {saleTotal,pickupText} from '../src/lib/sale.js';
+
+test('paired sizes retain both line IDs, unambiguous removal and price totals',()=>{
+  const plants=[jumbo,regular].map(x=>({...x,botanical_name:'Agastache foeniculum'}));
+  assert.deepEqual(groupSizes(plants)[0].map(x=>x.sale_plant_id),['reg','jum']);
+  assert.equal(groupSizes([regular,jumbo]).length,2);
+  assert.equal(groupSizes([...plants,plants[0]]).length,3);
+  const c=changeQuantity({},regular,3);
+  assert.equal(changeQuantity(c,regular,-1).reg.quantity,3);
+  assert.deepEqual(changeQuantity(c,regular,-3),{});
+  assert.deepEqual(saleTotal(1383,{tax_percent:9.025,service_percent:5}),
+    {subtotal:1383,tax:125,service:69,total:1577});
+  assert.equal(saleTotal(1383,{}).total,1383);
+  assert.ok(!validCart({...cart,pickup_label:'a'.repeat(81)}));
+  assert.ok(!validCart({...cart,expected_total:1.1}));
+});
+
+test('tentative pickup and confirmed window in sale time',()=>{
+  const sale={pickup_location:'Garden',pickup_estimate:'June 2027',sale_timezone:'America/Chicago'};
+  assert.match(pickupText(sale),/Pickup expected in June 2027 at Garden/);
+  const text=pickupText({...sale,pickup_at:'2027-06-16T17:00:00Z',pickup_end_at:'2027-06-17T01:00:00Z'});
+  assert.match(text,/12:00 PM.*8:00 PM/);
+  assert.doesNotMatch(text,/Tentative/);
+});
+
+test('multiple bags stay separate, refunds reduce grower counts and remain on slips',()=>{
+  const item={plant_name:'Wild Lupine',quantity:6,short_qty:2,refunded_qty:2,pack_size:9,unit_price_cents:216};
+  const one={customer_name:'Sam',pickup_label:'Home',status:'paid',order_items:[item]};
+  const two={...one,pickup_label:'Garden',order_items:[{...item,short_qty:0,refunded_qty:0,quantity:5}]};
+  const bags=groupPickup([one,two]);
+  assert.deepEqual(bags.map(b=>[b.pickup_label,b.items[0].pack_qty]),[['Home',4],['Garden',5]]);
+  assert.equal(bags[0].items[0].refunded_qty,2);
+  assert.equal(aggregateGrower([one,two]).totalBuy,9);
+  assert.equal(aggregateGrower([one,two]).totalCents,1944);
+  const record={...order,status:'paid',payment_intent:'pi_1',refunded_cents:432};
+  const charge={currency:'usd',payment_intent:'pi_1',amount:1383,amount_refunded:432};
+  for(const cents of [0,216,432,1500]) assert.equal(stripeChange('charge.refunded',{...charge,amount_refunded:cents},record),null);
+  assert.equal(stripeChange('charge.refunded',{...charge,amount_refunded:648},record).refunded_cents,648);
+});

@@ -1,3 +1,4 @@
+import { pickupText } from '../../lib/sale';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useAdminSite } from '../../hooks/useAdminSite';
 import { useSales } from '../../hooks/useSales';
@@ -27,7 +28,7 @@ export default function Dashboard() {
     { done: !!current, label: 'Create a sale', to: '/admin/sales/new' },
     ...(current ? [
       { done: availableCount >= 3, label: `Add at least 3 plants to the sale (${availableCount}/3)`, to: `/admin/sales/${current.id}` },
-      { done: !!(current.order_opens_at && current.order_closes_at && current.pickup_at && current.pickup_location), label: 'Set sale dates and pickup details', to: `/admin/sales/${current.id}` },
+      { done: !!(current.order_opens_at && current.order_closes_at && (current.pickup_at || current.pickup_estimate) && current.pickup_location), label: 'Set sale dates and pickup details', to: `/admin/sales/${current.id}` },
       { done: ['open', 'preview', 'closed', 'fulfilling', 'fulfilled'].includes(current.status), label: 'Open the sale (now or on schedule)', to: `/admin/sales/${current.id}` },
     ] : []),
   ] : [];
@@ -64,7 +65,7 @@ export default function Dashboard() {
           <div style={{ color: colors.textMuted, fontSize: size.fontSm, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
             <Badge status={current.status} />
             {current.order_closes_at && <span>Closes {new Date(current.order_closes_at).toLocaleDateString()}</span>}
-            {current.pickup_at && <span>Pickup {new Date(current.pickup_at).toLocaleDateString()}</span>}
+            <span>{pickupText(current)}</span>
             <span>{availableCount} plants available</span>
           </div>
         </Card>

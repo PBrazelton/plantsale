@@ -78,6 +78,7 @@ export default function Success() {
           : 'Payment not confirmed yet. Refresh to check again or ask the organizer before paying again.')}
         {orderId && (emailed ? ' Confirmation email submitted.' : ' Save your order number for pickup or questions.')}
       </p>
+      {orderId && stored.pickup && status !== 'cancelled' && <p>{stored.pickup}</p>}
       {orderId && (
         <p style={{ marginTop: 16, fontSize: size.fontSm, color: colors.textMuted, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>
           Order #{orderId.slice(0, 8)}

@@ -230,3 +230,5 @@ common_name,botanical_name,size,wholesale_usd,units,draft_unit_usd,review,source
 "Wild Woodland Strawberry","Fragaria vesca","regular","38.80","18","2.16","Matched","229","",""
 "Yellow Coneflower","Ratibida pinnata","regular","38.80","18","2.16","Matched","230","",""
 "Zig Zag Goldenrod","Solidago flexicaulis","regular","38.80","18","2.16","Matched","231","",""
+"Cinnamon Fern","Osmundastrum cinnamomeum","regular","55.65","18","3.09","Reviewed","232","2",""
+"Allegheny Serviceberry","Amelanchier laevis","shrub","8.70","1","8.70","Hold for pack confirmation","233","6",""

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { fonts, colors, size, btnReset } from '../lib/tokens';
+import { colors, size, btnReset } from '../lib/tokens';
 import {
   CATEGORIES,
   CATEGORY_ICONS,
@@ -15,7 +15,7 @@ import {
 function Chip({ label, icon, selected, onToggle, colorDot }) {
   return (
     <button
-      onClick={onToggle}
+      aria-pressed={selected} onClick={onToggle}
       style={{
         ...btnReset,
         display: 'inline-flex',
@@ -61,7 +61,7 @@ function FilterButton({ label, isActive, isOpen, onClick }) {
   const active = isActive || isOpen;
   return (
     <button
-      onClick={onClick}
+      aria-expanded={isOpen} onClick={onClick}
       style={{
         ...btnReset,
         padding: '10px 16px',
@@ -87,7 +87,7 @@ function FilterButton({ label, isActive, isOpen, onClick }) {
 }
 
 // --- Dropdown panel that appears below a button ---
-function DropdownPanel({ children, onClose }) {
+function DropdownPanel({ children }) {
   return (
     <div
       style={{
@@ -122,11 +122,9 @@ export default function FilterBar({
     function handleClick(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpenPanel(null);
     }
-    document.addEventListener('mousedown', handleClick);
-    document.addEventListener('touchstart', handleClick);
+    document.addEventListener('click', handleClick);
     return () => {
-      document.removeEventListener('mousedown', handleClick);
-      document.removeEventListener('touchstart', handleClick);
+      document.removeEventListener('click', handleClick);
     };
   }, [openPanel]);
 
@@ -155,13 +153,13 @@ export default function FilterBar({
   const hasType = filters.pollinator || filters.jumbo;
 
   return (
-    <div ref={ref} style={{ padding: '10px 16px 4px' }}>
+    <div ref={ref} style={{ padding: '8px 0 4px' }}>
       {/* Horizontal scrolling button bar */}
       <div
         style={{
           display: 'flex',
           gap: 8,
-          overflowX: 'auto',
+          flexWrap: 'wrap',
           WebkitOverflowScrolling: 'touch',
           paddingBottom: 4,
         }}

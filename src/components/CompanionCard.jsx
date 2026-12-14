@@ -99,10 +99,10 @@ export default function CompanionCard({ plant, reason, onAdd }) {
             fontWeight: 600,
             padding: '6px 12px',
             borderRadius: size.radiusSmall,
-            minHeight: 32,
+            minHeight: 48,
           }}
         >
-          {plant.minimum > 1 ? '+ Add ' + plant.minimum : '+ Add'}
+          Add {plant.minimum ?? 1} · ${(plant.price * (plant.minimum ?? 1)).toFixed(2)}
         </button>}
       </div>
     </div>

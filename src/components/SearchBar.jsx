@@ -2,7 +2,7 @@ import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function SearchBar({ value, onChange }) {
   return (
-    <div style={{ padding: '18px 16px 6px' }}>
+    <div style={{ minWidth: 0 }}>
       <div
         style={{
           background: colors.cardBg,
@@ -10,7 +10,7 @@ export default function SearchBar({ value, onChange }) {
           border: `2px solid ${colors.border}`,
           display: 'flex',
           alignItems: 'center',
-          padding: '0 16px',
+          padding: '0 8px',
           boxShadow: `inset 0 2px 4px ${colors.blackAlpha(0.06)}, 2px 2px 0 ${colors.blackAlpha(0.06)}`,
         }}
       >
@@ -18,7 +18,7 @@ export default function SearchBar({ value, onChange }) {
           {'\u{1F50D}'}
         </span>
         <input
-          type="text"
+          type="text" aria-label="Search plants"
           placeholder="Search plants..."
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -29,20 +29,20 @@ export default function SearchBar({ value, onChange }) {
             fontFamily: fonts.body,
             fontSize: size.fontLg,
             color: colors.textDark,
-            padding: '16px 0',
+            padding: '8px 0', minWidth: 0,
             width: '100%',
           }}
         />
         {value && (
           <button
-            onClick={() => onChange('')}
+            aria-label="Clear search" onClick={() => onChange('')}
             style={{
               ...btnReset,
               background: colors.cardShadow,
               color: colors.textMuted,
               borderRadius: size.radiusSmall,
-              width: 28,
-              height: 28,
+              width: 48,
+              height: 48,
               fontSize: 14,
               display: 'flex',
               alignItems: 'center',

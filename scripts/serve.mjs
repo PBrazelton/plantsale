@@ -5,7 +5,7 @@ import {extname} from 'node:path';
 import worker from '../src/api/index.js';
 
 const client = new URL('../dist/client/',import.meta.url);
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.ico':'image/x-icon'};
+const types = {'.jpg':'image/jpeg','.jpeg':'image/jpeg','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.ico':'image/x-icon'};
 createServer(async (req,res)=>{
   try {
     const url = new URL(req.url,'http://localhost');
