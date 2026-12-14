@@ -1,0 +1,398 @@
+{
+  "Viburnum trilobum": {
+    "path": "/catalog/unity-2027/viburnum-trilobum.jpg",
+    "license": "CC0",
+    "taxon": "Viburnum opulus americanum",
+    "observation": "https://www.inaturalist.org/observations/119077450",
+    "photo": "https://www.inaturalist.org/photos/201258690",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/201258690/medium.jpeg",
+    "sha256": "247d6939fe4897cc6cde9009ac9ce771a06f7991f55e13f20c1b35d61bf71147"
+  },
+  "Osmorhiza longistylis": {
+    "path": "/catalog/unity-2027/osmorhiza-longistylis.jpg",
+    "license": "CC0",
+    "taxon": "Osmorhiza longistylis",
+    "observation": "https://www.inaturalist.org/observations/114926082",
+    "photo": "https://www.inaturalist.org/photos/194011324",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/194011324/medium.jpg",
+    "sha256": "c21e80f33e3fef17aea0ebf7d864c0de69c39706d902ca173030acc57b87965d"
+  },
+  "Aronia melanocarpa": {
+    "path": "/catalog/unity-2027/aronia-melanocarpa.jpg",
+    "license": "CC0",
+    "taxon": "Aronia melanocarpa",
+    "observation": "https://www.inaturalist.org/observations/189261748",
+    "photo": "https://www.inaturalist.org/photos/331489634",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/331489634/medium.jpeg",
+    "sha256": "03656231dbb3b8fa4afa6f13a42e2da0704362fe1282093f7e91847f2cfc1594"
+  },
+  "Actaea racemosa": {
+    "path": "/catalog/unity-2027/actaea-racemosa.jpg",
+    "license": "CC0",
+    "taxon": "Actaea racemosa",
+    "observation": "https://www.inaturalist.org/observations/67073085",
+    "photo": "https://www.inaturalist.org/photos/108275268",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/108275268/medium.jpg",
+    "sha256": "8b7076260dfd4e904ea402cc5bcd4e741d8e89e5d5ab0c7ada7ef39723c5afbe"
+  },
+  "Caulophyllum thalictroides": {
+    "path": "/catalog/unity-2027/caulophyllum-thalictroides.jpg",
+    "license": "CC0",
+    "taxon": "Caulophyllum thalictroides",
+    "observation": "https://www.inaturalist.org/observations/61251574",
+    "photo": "https://www.inaturalist.org/photos/97992025",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/97992025/medium.jpeg",
+    "sha256": "332d6c7762f223eb0109dc9c145818d30fa431da89139aacd48bf908360c6938"
+  },
+  "Calamagrostis canadensis": {
+    "path": "/catalog/unity-2027/calamagrostis-canadensis.jpg",
+    "license": "CC0",
+    "taxon": "Calamagrostis canadensis",
+    "observation": "https://www.inaturalist.org/observations/136064452",
+    "photo": "https://www.inaturalist.org/photos/232163897",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/232163897/medium.jpeg",
+    "sha256": "24dcd946906934b8e1c5c6e3e2897f34defcb166a371eeb3e99358caa3e6f634"
+  },
+  "Monarda bradburiana": {
+    "path": "/catalog/unity-2027/monarda-bradburiana.jpg",
+    "license": "CC0",
+    "taxon": "Monarda bradburyana",
+    "observation": "https://www.inaturalist.org/observations/117186731",
+    "photo": "https://www.inaturalist.org/photos/197880021",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/197880021/medium.jpg",
+    "sha256": "c7650b3cfd65bc8dd29565e21377131dd97912e6ecc4ea56c0812672b55daead"
+  },
+  "Cephalanthus occidentalis": {
+    "path": "/catalog/unity-2027/cephalanthus-occidentalis.jpg",
+    "license": "CC0",
+    "taxon": "Cephalanthus occidentalis",
+    "observation": "https://www.inaturalist.org/observations/308516020",
+    "photo": "https://www.inaturalist.org/photos/556607202",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/556607202/medium.jpg",
+    "sha256": "5881659a802164b5fdccf361be7368fa26417655c0b9b6d535d2f432c0462a25"
+  },
+  "Prunus virginiana": {
+    "path": "/catalog/unity-2027/prunus-virginiana.jpg",
+    "license": "CC0",
+    "taxon": "Prunus virginiana",
+    "observation": "https://www.inaturalist.org/observations/165165419",
+    "photo": "https://www.inaturalist.org/photos/285867856",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/285867856/medium.jpeg",
+    "sha256": "ffb441334945d507f66fdf528f2fe140572e690f18e5e1322b4629df5bb1d3a8"
+  },
+  "Sagittaria latifolia": {
+    "path": "/catalog/unity-2027/sagittaria-latifolia.jpg",
+    "license": "CC0",
+    "taxon": "Sagittaria latifolia",
+    "observation": "https://www.inaturalist.org/observations/88930077",
+    "photo": "https://www.inaturalist.org/photos/146797014",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/146797014/medium.jpeg",
+    "sha256": "0c7b86d73988228f8dd4e2c2c9592cbd4d25400069fbc54253552bfd4210f5db"
+  },
+  "Carex pensylvanica": {
+    "path": "/catalog/unity-2027/carex-pensylvanica.jpg",
+    "license": "CC0",
+    "taxon": "Carex pensylvanica",
+    "observation": "https://www.inaturalist.org/observations/11745235",
+    "photo": "https://www.inaturalist.org/photos/16795986",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/16795986/medium.jpg",
+    "sha256": "286b08e7094effc086492040214a767baae843ad0957d95e360b8c45a98c2ee3"
+  },
+  "Juncus effusus": {
+    "path": "/catalog/unity-2027/juncus-effusus.jpg",
+    "license": "CC0",
+    "taxon": "Juncus effusus",
+    "observation": "https://www.inaturalist.org/observations/46730473",
+    "photo": "https://www.inaturalist.org/photos/74114507",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/74114507/medium.jpg",
+    "sha256": "f45591ea1d75f6f1665e913224d03b4cee33a71cd25feaeec3f8770a2f97a566"
+  },
+  "Carex retrorsa": {
+    "path": "/catalog/unity-2027/carex-retrorsa.jpg",
+    "license": "CC0",
+    "taxon": "Carex retrorsa",
+    "observation": "https://www.inaturalist.org/observations/96043255",
+    "photo": "https://www.inaturalist.org/photos/159513791",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/159513791/medium.jpeg",
+    "sha256": "e1a2673beb92c7382cdd378c5b39eecc11820b21ddacc48aa0229488f1ea95fa"
+  },
+  "Diervilla lonicera": {
+    "path": "/catalog/unity-2027/diervilla-lonicera.jpg",
+    "license": "CC0",
+    "taxon": "Diervilla lonicera",
+    "observation": "https://www.inaturalist.org/observations/170741734",
+    "photo": "https://www.inaturalist.org/photos/296183752",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/296183752/medium.jpg",
+    "sha256": "deace916f2e99b4236e062d7566ff00ce6a487dfbaf07fe0091954161be2e521"
+  },
+  "Sambucus canadensis": {
+    "path": "/catalog/unity-2027/sambucus-canadensis.jpg",
+    "license": "CC0",
+    "taxon": "Sambucus canadensis",
+    "observation": "https://www.inaturalist.org/observations/319401",
+    "photo": "https://www.inaturalist.org/photos/397147",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/397147/medium.jpg",
+    "sha256": "d6d06fc81ed2d46c5ef645eb63e59b7ec370f02dc2589c95e84b101bdc5e207d"
+  },
+  "Symphyotrichum pilosum": {
+    "path": "/catalog/unity-2027/symphyotrichum-pilosum.jpg",
+    "license": "CC0",
+    "taxon": "Symphyotrichum pilosum pilosum",
+    "observation": "https://www.inaturalist.org/observations/97400307",
+    "photo": "https://www.inaturalist.org/photos/161979265",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/161979265/medium.jpg",
+    "sha256": "e05a4a6e68bb21fd3c7689f69fa6ebae9f62e1d9cf13e2b8f42901356aac739b"
+  },
+  "Hydrastis canadensis": {
+    "path": "/catalog/unity-2027/hydrastis-canadensis.jpg",
+    "license": "CC0",
+    "taxon": "Hydrastis canadensis",
+    "observation": "https://www.inaturalist.org/observations/355373147",
+    "photo": "https://www.inaturalist.org/photos/648128494",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/648128494/medium.jpg",
+    "sha256": "d491ce52fbe97c3c9f98bfeafb42daedd2fe3ca7326e4a53fe0c0f8c130b5767"
+  },
+  "Rhus aromatica": {
+    "path": "/catalog/unity-2027/rhus-aromatica.jpg",
+    "license": "CC0",
+    "taxon": "Rhus aromatica",
+    "observation": "https://www.inaturalist.org/observations/13332888",
+    "photo": "https://www.inaturalist.org/photos/19535375",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/19535375/medium.jpeg",
+    "sha256": "f34a50dd089868aa296547266a6cde7b2e30b798cddef494fec18e8d8a7da791"
+  },
+  "Penstemon grandiflorus": {
+    "path": "/catalog/unity-2027/penstemon-grandiflorus.jpg",
+    "license": "CC0",
+    "taxon": "Penstemon grandiflorus",
+    "observation": "https://www.inaturalist.org/observations/121918584",
+    "photo": "https://www.inaturalist.org/photos/206364248",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/206364248/medium.jpeg",
+    "sha256": "3e55423752920f8ba88d7217273eb593baa21300c4b3c8ea1e508b1cd6c47c40"
+  },
+  "Ratibida columnifera": {
+    "path": "/catalog/unity-2027/ratibida-columnifera.jpg",
+    "license": "CC0",
+    "taxon": "Ratibida columnifera",
+    "observation": "https://www.inaturalist.org/observations/76230060",
+    "photo": "https://www.inaturalist.org/photos/124703321",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/124703321/medium.jpeg",
+    "sha256": "70bffc8473831a133255d2340d857bccdec466ca7f422fb8f459afb717b6fede"
+  },
+  "Scrophularia marilandica": {
+    "path": "/catalog/unity-2027/scrophularia-marilandica.jpg",
+    "license": "CC0",
+    "taxon": "Scrophularia marilandica",
+    "observation": "https://www.inaturalist.org/observations/300234600",
+    "photo": "https://www.inaturalist.org/photos/540942595",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/540942595/medium.jpg",
+    "sha256": "bc7a394cf0f1bcd8cd839e8bd1ca1309468754c35d75dcc7ad76cc9b7892f3cc"
+  },
+  "Helianthus maximiliani": {
+    "path": "/catalog/unity-2027/helianthus-maximiliani.jpg",
+    "license": "CC0",
+    "taxon": "Helianthus maximiliani",
+    "observation": "https://www.inaturalist.org/observations/58176069",
+    "photo": "https://www.inaturalist.org/photos/92856134",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/92856134/medium.jpeg",
+    "sha256": "bf23f701d7b5c5e7f2b43a36f2955d73302a0e47b3af0df476aa523dabd89ada"
+  },
+  "Symphyotrichum novae-angliae": {
+    "path": "/catalog/unity-2027/symphyotrichum-novae-angliae.jpg",
+    "license": "CC0",
+    "taxon": "Symphyotrichum novae-angliae",
+    "observation": "https://www.inaturalist.org/observations/184861115",
+    "photo": "https://www.inaturalist.org/photos/322745074",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/322745074/medium.jpg",
+    "sha256": "2f288b6b19fa063b7418009818491c63bf063e0bc570bf433831cfab041a0e98"
+  },
+  "Ceanothus americanus": {
+    "path": "/catalog/unity-2027/ceanothus-americanus.jpg",
+    "license": "CC0",
+    "taxon": "Ceanothus americanus",
+    "observation": "https://www.inaturalist.org/observations/290701996",
+    "photo": "https://www.inaturalist.org/photos/522976006",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/522976006/medium.jpg",
+    "sha256": "0254958c66ed75d43f83e1599a9a3e294c094a6f80e8569a39d95e6478bb6d4f"
+  },
+  "Physocarpus opulifolius": {
+    "path": "/catalog/unity-2027/physocarpus-opulifolius.jpg",
+    "license": "CC0",
+    "taxon": "Physocarpus opulifolius",
+    "observation": "https://www.inaturalist.org/observations/365080901",
+    "photo": "https://www.inaturalist.org/photos/666520447",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/666520447/medium.jpg",
+    "sha256": "c19d6b27ba442074e33bb7b9d5187bedaed2c5386ae3be3578c556c037759a94"
+  },
+  "Tradescantia ohiensis": {
+    "path": "/catalog/unity-2027/tradescantia-ohiensis.jpg",
+    "license": "CC0",
+    "taxon": "Tradescantia ohiensis",
+    "observation": "https://www.inaturalist.org/observations/40587444",
+    "photo": "https://www.inaturalist.org/photos/64328772",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/64328772/medium.jpg",
+    "sha256": "f7d8b1b7a5b10e1679a035ec72dae752ccbaf4389f32fb3f4f11a6c9a9068668"
+  },
+  "Helianthus strumosus": {
+    "path": "/catalog/unity-2027/helianthus-strumosus.jpg",
+    "license": "CC0",
+    "taxon": "Helianthus strumosus",
+    "observation": "https://www.inaturalist.org/observations/133927724",
+    "photo": "https://www.inaturalist.org/photos/228198907",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/228198907/medium.jpeg",
+    "sha256": "7b3b12e6f53934471ab69b8b6b846dc28c76a1cb77f28405a1bcfdaacbb2a10e"
+  },
+  "Pulsatilla patens": {
+    "path": "/catalog/unity-2027/pulsatilla-patens.jpg",
+    "license": "CC0",
+    "taxon": "Pulsatilla nuttalliana",
+    "observation": "https://www.inaturalist.org/observations/73024160",
+    "photo": "https://www.inaturalist.org/photos/119163762",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/119163762/medium.jpeg",
+    "sha256": "5651b1ad9468f00fed1ece0012fa640924575d1851913b7e9462489449bd0993"
+  },
+  "Anaphalis margaritacea": {
+    "path": "/catalog/unity-2027/anaphalis-margaritacea.jpg",
+    "license": "CC0",
+    "taxon": "Anaphalis margaritacea",
+    "observation": "https://www.inaturalist.org/observations/99658755",
+    "photo": "https://www.inaturalist.org/photos/166176335",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/166176335/medium.jpeg",
+    "sha256": "cc52886ac655ed58d0d448d64064fa4952195e7ff98696375826597bf5d09c99"
+  },
+  "Delphinium virescens": {
+    "path": "/catalog/unity-2027/delphinium-virescens.jpg",
+    "license": "CC0",
+    "taxon": "Delphinium carolinianum virescens",
+    "observation": "https://www.inaturalist.org/observations/158426868",
+    "photo": "https://www.inaturalist.org/photos/273781847",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/273781847/medium.jpeg",
+    "sha256": "ebc8fdf9206766d48f1ca5516e25d0227957e155874673fbc45eeb5e05d88571"
+  },
+  "Artemisia ludoviciana": {
+    "path": "/catalog/unity-2027/artemisia-ludoviciana.jpg",
+    "license": "CC0",
+    "taxon": "Artemisia ludoviciana",
+    "observation": "https://www.inaturalist.org/observations/222708216",
+    "photo": "https://www.inaturalist.org/photos/394530607",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/394530607/medium.jpeg",
+    "sha256": "60ba96f5727b3f97ac34dd66809d0cd5794532a52e04a9c639b50bb8f8a07208"
+  },
+  "Geum triflorum": {
+    "path": "/catalog/unity-2027/geum-triflorum.jpg",
+    "license": "CC0",
+    "taxon": "Geum triflorum",
+    "observation": "https://www.inaturalist.org/observations/165618443",
+    "photo": "https://www.inaturalist.org/photos/286615883",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/286615883/medium.jpg",
+    "sha256": "556c00dbc1caf88bc18013b71a4c504fd6840579d6c7fa8531f2fddc82799147"
+  },
+  "Agastache scrophulariifolia": {
+    "path": "/catalog/unity-2027/agastache-scrophulariifolia.jpg",
+    "license": "CC0",
+    "taxon": "Agastache scrophulariifolia",
+    "observation": "https://www.inaturalist.org/observations/136364250",
+    "photo": "https://www.inaturalist.org/photos/232717862",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/232717862/medium.jpg",
+    "sha256": "d91e43555ae670fba774847f3945ef2f32f8b52d88763bc071009c7042a3dfab"
+  },
+  "Symphoricarpos orbiculatus": {
+    "path": "/catalog/unity-2027/symphoricarpos-orbiculatus.jpg",
+    "license": "CC0",
+    "taxon": "Symphoricarpos orbiculatus",
+    "observation": "https://www.inaturalist.org/observations/100439773",
+    "photo": "https://www.inaturalist.org/photos/167635591",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/167635591/medium.jpg",
+    "sha256": "d08f5e69bfa449f0504378df20f210005825e48e4251ee215fb5f716b803a913"
+  },
+  "Cornus sericea": {
+    "path": "/catalog/unity-2027/cornus-sericea.jpg",
+    "license": "CC0",
+    "taxon": "Cornus sericea",
+    "observation": "https://www.inaturalist.org/observations/12390626",
+    "photo": "https://www.inaturalist.org/photos/17856122",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/17856122/medium.jpeg",
+    "sha256": "84e9364040a8a9698c9faa53297c28aae1efa4d988471a94a17bce8c65d8e6b2"
+  },
+  "Symphyotrichum puniceum": {
+    "path": "/catalog/unity-2027/symphyotrichum-puniceum.jpg",
+    "license": "CC0",
+    "taxon": "Symphyotrichum puniceum",
+    "observation": "https://www.inaturalist.org/observations/318874311",
+    "photo": "https://www.inaturalist.org/photos/576356777",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/576356777/medium.jpg",
+    "sha256": "cea46fa219f2012547a7c82c55ce6df5af14c44d65e31131dc0e9726ac420072"
+  },
+  "Amelanchier alnifolia": {
+    "path": "/catalog/unity-2027/amelanchier-alnifolia.jpg",
+    "license": "CC0",
+    "taxon": "Amelanchier alnifolia",
+    "observation": "https://www.inaturalist.org/observations/118566684",
+    "photo": "https://www.inaturalist.org/photos/200826987",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/200826987/medium.jpeg",
+    "sha256": "93f0fdd9ac0141de97c5764c324135f99cd7fb9b96421d782e00eea89e18f9cc"
+  },
+  "Symphyotrichum oolentangiense": {
+    "path": "/catalog/unity-2027/symphyotrichum-oolentangiense.jpg",
+    "license": "CC0",
+    "taxon": "Symphyotrichum oolentangiense oolentangiense",
+    "observation": "https://www.inaturalist.org/observations/135777174",
+    "photo": "https://www.inaturalist.org/photos/231634158",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/231634158/medium.jpg",
+    "sha256": "97ef1ead462262126d657b79fab0fa16cfa126d01e3fd32784a359c7e5cdc570"
+  },
+  "Strophostyles helvola": {
+    "path": "/catalog/unity-2027/strophostyles-helvola.jpg",
+    "license": "CC0",
+    "taxon": "Strophostyles helvola",
+    "observation": "https://www.inaturalist.org/observations/133380548",
+    "photo": "https://www.inaturalist.org/photos/227182192",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/227182192/medium.jpg",
+    "sha256": "f5728d2f2c003a98f9dc144543e36a789d0b5019ad504f12d731ae9240b9a6b5"
+  },
+  "Jeffersonia diphylla": {
+    "path": "/catalog/unity-2027/jeffersonia-diphylla.jpg",
+    "license": "CC0",
+    "taxon": "Jeffersonia diphylla",
+    "observation": "https://www.inaturalist.org/observations/72651535",
+    "photo": "https://www.inaturalist.org/photos/118489224",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/118489224/medium.jpeg",
+    "sha256": "887c0878d828fe4ae0de8364d403e3b6a4abeb19409f6212838e202be26897d5"
+  },
+  "Symphoricarpos albus": {
+    "path": "/catalog/unity-2027/symphoricarpos-albus.jpg",
+    "license": "CC0",
+    "taxon": "Symphoricarpos albus",
+    "observation": "https://www.inaturalist.org/observations/16803581",
+    "photo": "https://www.inaturalist.org/photos/25368809",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/25368809/medium.jpg",
+    "sha256": "600f85fdafbbb1f1029c9c7d2aa075f0de165f2bc6ceaa259f34b8204c6852a2"
+  },
+  "Asarum canadense": {
+    "path": "/catalog/unity-2027/asarum-canadense.jpg",
+    "license": "CC0",
+    "taxon": "Asarum canadense",
+    "observation": "https://www.inaturalist.org/observations/351625227",
+    "photo": "https://www.inaturalist.org/photos/641698293",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/641698293/medium.jpg",
+    "sha256": "127cb666e6ef1e5aa7274f346d082a597b34c5caade00b631cf2aa5ad84af312"
+  },
+  "Lupinus perennis": {
+    "path": "/catalog/unity-2027/lupinus-perennis.jpg",
+    "license": "CC0",
+    "taxon": "Lupinus perennis",
+    "observation": "https://www.inaturalist.org/observations/120375708",
+    "photo": "https://www.inaturalist.org/photos/203587322",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/203587322/medium.jpeg",
+    "sha256": "883526416cc3d01b35f5930ff2c7d82d443217fdd8a1913159cc5e3c34fc757d"
+  },
+  "Senna hebecarpa": {
+    "path": "/catalog/unity-2027/senna-hebecarpa.jpg",
+    "license": "CC0",
+    "taxon": "Senna hebecarpa",
+    "observation": "https://www.inaturalist.org/observations/32328370",
+    "photo": "https://www.inaturalist.org/photos/50693835",
+    "original": "https://inaturalist-open-data.s3.amazonaws.com/photos/50693835/medium.jpeg",
+    "sha256": "72ef054dd102008db5b0c865b916c7cbc5023d8427b6b3ff5677b3b817e51623"
+  }
+}

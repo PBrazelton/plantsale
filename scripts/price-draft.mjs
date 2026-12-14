@@ -1,4 +1,5 @@
 // Usage: pdftotext -layout ORDER-FORM-2027.pdf - | node scripts/price-draft.mjs
+import {reviewed} from './lib/unity-2027.mjs';
 import fs from 'node:fs';
 import { readSquareCatalog } from './lib/catalog-parsers.mjs';
 
@@ -17,19 +18,28 @@ const sections = [
 ];
 const catalog = readSquareCatalog('specs/files/ML3GPACXMCY5R_catalog-2026-04-06-1946.xlsx');
 const rows = catalog.map(p => {
-  const size = p.category === 'shrubs-trees' ? 'shrub' : p.is_jumbo ? 'jumbo' : 'regular';
+  const review = reviewed.get(p.sort_order);
+  const size = review?.size ?? (p.is_jumbo ? 'jumbo' : 'regular');
   const name = p.botanical_name?.toLowerCase();
-  if (catalog.some(other => other !== p && other.botanical_name?.toLowerCase() === name &&
-      other.is_jumbo === p.is_jumbo && other.category === p.category)) {
-    return [p.common_name,p.botanical_name,size,'','','','Duplicate - verify size'];
+  if (review) {
+    const {line,species,note} = review;
+    if (line && !form[line-1]?.includes('___')) throw Error('Order form changed at line '+line);
+    const count = size === 'regular' ? 18 : 1;
+    const cents = size === 'regular' ? 3880 : size === 'shrub' ? 870 : species === 'Carex pensylvanica' ? 840 : 735;
+    const page = line && form.slice(0,line).join('\n').split('\f').length;
+    return [p.common_name,species,size,line ? (cents/100).toFixed(2) : '',line ? count : '',
+      line ? (Math.round(cents/count)/100).toFixed(2) : '',
+      !line ? 'Catalog only' : size === 'shrub' ? 'Hold for pack confirmation' : 'Reviewed',
+      p.sort_order,page,note];
   }
   const matches = sections.filter(([type,,,lines]) => size === type && name && name.includes(' ') &&
     lines.some(line => line === name || line.startsWith(name+' ')));
   let [, cents, count] = matches.length === 1 ? matches[0] : [];
   if (cents && name === 'carex pensylvanica' && size === 'regular') cents = 4650;
+  if (!cents) throw Error('Needs review: ' + p.raw_name);
   return [p.common_name, p.botanical_name, size, cents ? (cents/100).toFixed(2) : '', count ?? '',
     cents ? (Math.round(cents/count)/100).toFixed(2) : '',
-    !cents ? 'Check variety and size' : size === 'shrub' ? 'Confirm 8-pot pack rules' : 'Matched'];
+    'Matched',p.sort_order,'',''];
 });
-console.log(['common_name,botanical_name,size,wholesale_usd,units,draft_unit_usd,review',
+console.log(['common_name,botanical_name,size,wholesale_usd,units,draft_unit_usd,review,source_row,form_page,notes',
   ...rows.map(row => row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(','))].join('\n'));

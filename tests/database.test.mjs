@@ -57,7 +57,19 @@ test('draft, pack snapshots, stock, retry, price and site isolation', async t=>{
   await db.exec("update sites set slug='original' where slug='unity-church'");
   const empty = await insert('sites',{name:'Staging',slug:'unity-church'});
   await db.exec(buildDraft(true));
-  assert.equal((await db.query('select count(*)::int n from sale_plants where site_id=$1',[empty])).rows[0].n,183);
+  assert.equal((await db.query('select count(*)::int n from sale_plants where site_id=$1',[empty])).rows[0].n,200);
+  const summary=await db.query(`select count(*)::int as plants,
+    count(*) filter(where p.is_active)::int as active,
+    count(*) filter(where i.license='CC0')::int as photos,
+    count(distinct i.public_url)::int as unique_photos
+    from plants p left join plant_images i on p.id=i.plant_id and p.site_id=i.site_id and i.is_primary
+    where p.site_id=$1`,[empty]);
+  assert.deepEqual(summary.rows[0],{plants:231,active:200,photos:52,unique_photos:44});
+  const variants=await db.query(`select p.is_jumbo,sp.price_cents from plants p
+    join sale_plants sp on sp.plant_id=p.id where p.site_id=$1 and p.botanical_name='Monarda bradburiana'
+    order by p.is_jumbo`,[empty]);
+  assert.deepEqual(variants.rows,[{is_jumbo:false,price_cents:216},{is_jumbo:true,price_cents:735}]);
+  assert.equal((await db.query('select count(*)::int n from plant_images where site_id=$1',[other])).rows[0].n,0);
   // Simulate the role and user ID PostgREST assigns to volunteer sessions.
   const uid=crypto.randomUUID();
   await db.query('insert into auth.users(id) values($1)',[uid]);
