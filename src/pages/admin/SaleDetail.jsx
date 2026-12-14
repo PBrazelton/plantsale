@@ -1,3 +1,4 @@
+import SaleRefunds from './SaleRefunds';
 import { pickupText } from '../../lib/sale';
 import { useMemo, useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
@@ -25,7 +26,7 @@ const TRANSITION_COPY = {
 export default function SaleDetail() {
   const { id } = useParams();
   const { role, canManage, canSeePII } = useOutletContext();
-  const { sale, salePlants, loading, error, transition, updateSale, addPlants, updateSalePlant, removeSalePlant } = useSale(id);
+  const { sale, salePlants, loading, error, refresh, transition, updateSale, addPlants, updateSalePlant, removeSalePlant } = useSale(id);
   const { data: allSales } = useSales();
   const { data: site } = useAdminSite();
   const [tab, setTab] = useState('plants');
@@ -106,7 +107,7 @@ export default function SaleDetail() {
 
       {/* Exports are owner/admin-only per the capability matrix. */}
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 16 }}>
-        {['plants', 'orders', ...(canManage ? ['exports'] : []), 'details'].map(t => (
+        {['plants', 'orders', ...(canManage ? ['refunds', 'exports'] : []), 'details'].map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -138,6 +139,7 @@ export default function SaleDetail() {
         />
       )}
       {tab === 'orders' && <OrdersTab role={role} saleId={id} canSeePII={canSeePII} canManage={canManage} />}
+      {tab === 'refunds' && canManage && <SaleRefunds key={sale.id} sale={sale} role={role} refreshSale={refresh} />}
       {tab === 'exports' && canManage && <SaleExports sale={sale} role={role} />}
       {tab === 'details' && <DetailsTab sale={sale} canManage={canManage} updateSale={updateSale} />}
 

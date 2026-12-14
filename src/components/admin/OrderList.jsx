@@ -1,6 +1,7 @@
 // Order list + row, moved from the original Admin.jsx. Used by the
 // dashboard and the sale-detail Orders tab.
 
+import { needsRefundReview } from '../../lib/exports';
 import Shortages from './Shortages';
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -56,7 +57,7 @@ export function OrderRow({ order, canSeePII, canManage, onChanged, onStatus }) {
       <button onClick={() => setExpanded((v) => !v)} style={{ ...btnReset, display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', background: 'none' }}>
         <div>
           <div style={{ fontWeight: 600, fontSize: size.fontMd, color: colors.textDark }}>{displayName}{canSeePII && order.pickup_label && ' · ' + order.pickup_label}</div>
-          {canManage && <div>#{order.id.slice(0,8)}{order.refund_review && <strong> · Review refund</strong>}</div>}
+          {canManage && <div>#{order.id.slice(0,8)}{needsRefundReview(order) && <strong> · Review refund</strong>}</div>}
           <div style={{ fontSize: size.fontSm, color: colors.textMuted }}>
             {canSeePII && order.customer_email && <>{order.customer_email} · </>}
             {new Date(order.created_at).toLocaleDateString()} · {order.item_count} {order.item_count === 1 ? 'plant' : 'plants'}
@@ -95,9 +96,11 @@ export function OrderRow({ order, canSeePII, canManage, onChanged, onStatus }) {
               <button onClick={()=>onStatus('paid')} style={styles.buttonPrimary}>Record payment</button>
               <button onClick={()=>onStatus('cancelled')} style={styles.buttonMuted}>Cancel reservation</button>
             </>}
-            {order.payment_method && ['paid','fulfilled'].includes(order.status) &&
+            {!order.refund_review && needsRefundReview(order) && <p>This order contains a withdrawn variety. Review it in Refunds before pickup.</p>}
+            {order.active_refund && <p>Refund in progress. See the Refunds tab before making any changes.</p>}
+            {!order.active_refund && order.payment_method && ['paid','fulfilled'].includes(order.status) &&
               <Shortages key={order.allocation_version} order={order} onChanged={onChanged} />}
-            {order.status === 'paid' && !order.refund_review && <button onClick={()=>onStatus('fulfilled')} style={styles.buttonPrimary}>Mark fulfilled</button>}
+            {order.status === 'paid' && !needsRefundReview(order) && <button onClick={()=>onStatus('fulfilled')} style={styles.buttonPrimary}>Mark fulfilled</button>}
             {order.payment_method === 'offline' && ['paid','fulfilled'].includes(order.status) &&
               <button onClick={()=>onStatus('refunded')} style={styles.buttonMuted}>Record full refund</button>}
           </>}

@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local Wrangler only. Keep the real file private.
+SUPABASE_URL=https://PROJECT_REF.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=REPLACE_WITH_STAGING_SERVER_KEY
+SALE_ACCOUNTS='{"SITE_UUID":{"origin":"http://localhost:5173","key":"sk_test_REPLACE","webhook":"whsec_REPLACE","offline":false,"from":"Unity Plants <orders@YOUR_VERIFIED_DOMAIN>","timezone":"America/Chicago"}}'
+RESEND_API_KEY=
+ALLOW_LIVE=false
+ALLOW_LIVE_REFUNDS=false

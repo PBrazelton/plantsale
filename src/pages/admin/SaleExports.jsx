@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useOrders } from '../../hooks/useOrders';
 import { useSite } from '../../contexts/SiteContext';
-import { aggregateGrower, growerCsv, pasteText, dollars, groupPickup } from '../../lib/exports';
+import { needsRefundReview, aggregateGrower, growerCsv, pasteText, dollars, groupPickup } from '../../lib/exports';
 import { siteUrl } from '../../lib/slug';
 import { colors, size } from '../../lib/tokens';
 import { Card, SectionHeading, Button } from '../../components/admin/ui';
@@ -40,10 +40,10 @@ export default function SaleExports({ sale, role }) {
   if (loading) return <Card><p style={{ color: colors.textMuted }}>Loading…</p></Card>;
 
   if (error) return <Card>Could not load orders. Retry before exporting.</Card>;
-  const unresolved = orders.filter(o => o.refund_review);
+  const unresolved = orders.filter(needsRefundReview);
   if (unresolved.length) return <Card>
     <SectionHeading>Check refunds before exporting</SectionHeading>
-    <p role="alert">Open Orders and match shortages to refunds for {unresolved.map(o => '#' + o.id.slice(0,8)).join(', ')}. Then return here for updated lists.</p>
+    <p role="alert">Check Refunds for active batches and Orders for manual adjustments to {unresolved.map(o => '#' + o.id.slice(0,8)).join(', ')}. Then return here for updated lists.</p>
   </Card>;
   const counts = Object.entries(grower.countsByStatus)
     .map(([s, n]) => `${n} ${s}`)

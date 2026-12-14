@@ -143,4 +143,75 @@ test('draft, pack snapshots, stock, retry, price and site isolation', async t=>{
   await db.query("update site_members set role='viewer' where site_id=$1",[empty]);
   await db.exec('set role authenticated');
   await assert.rejects(adjust(6,2,true,20),/unavailable/);
+  // Batch preview is site-scoped, tied to exact sizes and purchased prices.
+  const ids=lines.map(l=>l.sale_plant_id);
+  const preview=async plants=>(await db.query('select preview_unavailable($1,$2) as plan',[target.id,plants])).rows[0].plan;
+  const approve=async (plants,plan,batch=crypto.randomUUID())=>(await db.query(
+    "select approve_unavailable($1,$2,$3,$4,'test') as id",[target.id,plants,JSON.stringify(plan),batch])).rows[0].id;
+  const finish=async (job,state,ref)=>(await db.query('select * from finish_refund($1,$2,$3)',[job,state,ref])).rows[0];
+  await assert.rejects(preview(ids),/unavailable/);
+  await db.exec('reset role');
+  await db.query("update site_members set role='admin' where site_id=$1",[empty]);
+  await db.query("update orders set payment_intent='pi_batch' where id=$1",[buyer.id]);
+  // Add a new order for both varieties plus offline and unpaid orders.
+  await db.query("update sales set checkout_mode='both' where id=$1",[target.id]);
+  async function purchase(method,status,pi) {
+    const row=(await db.query("select * from reserve_order($1,$2,$3,'more',$4,'Sam','buyer@example.org',null,$5,'School',1478)",
+      [empty,target.id,crypto.randomUUID(),method,JSON.stringify(lines)])).rows[0];
+    await db.query('update orders set status=$1,payment_intent=$2 where id=$3',[status,pi,row.id]);
+    return row.id;
+  }
+  const second=await purchase('stripe','paid','pi_second');
+  await purchase('offline','paid',null);
+  const late=await purchase('offline','pending',null);
+  await db.exec('set role authenticated');
+  await assert.rejects(preview([reg.id]),/Check selected/);
+  const plan=await preview([ids[0]]);
+  assert.equal(plan.filter(p=>p.route==='stripe').length,2);
+  assert.ok(plan.some(p=>p.route==='offline'));
+  assert.ok(plan.some(p=>p.route==='unpaid'));
+  assert.equal(plan.find(p=>p.order_id===second).amount,740); // 648 + 59 + 33
+  const tampered=structuredClone(plan);
+  tampered[0].amount=9999;
+  await assert.rejects(approve([ids[0]],tampered),/changed/);
+  const batch=await approve([ids[0]],plan);
+  assert.equal(await approve([ids[0]],plan,batch),batch);
+  await assert.rejects(approve([ids[0]],plan),/changed/);
+  const jobs=(await db.query('select * from refund_jobs where batch_id=$1',[batch])).rows;
+  assert.equal(jobs.length,3);
+  assert.equal(jobs.filter(j=>j.state==='offline').length,1);
+  assert.equal((await db.query('select is_available from sale_plants where id=$1',[ids[0]])).rows[0].is_available,false);
+  const j=jobs.find(r=>r.order_id===second);
+  await assert.rejects(finish(j.id,'succeeded','re_bad'),/permission denied/);
+  await assert.rejects(db.exec("update refund_jobs set state='succeeded'"),/permission denied/);
+  await assert.rejects(adjust(7,2),/progress/);
+  await db.exec('reset role; set role service_role');
+  await finish(j.id,'pending','re_first');
+  await assert.rejects(finish(j.id,'succeeded','re_different'),/Invalid refund/);
+  await finish(j.id,'succeeded','re_first');
+  await finish(j.id,'succeeded','re_first');
+  await finish(jobs.find(r=>r.order_id===buyer.id).id,'failed','re_failed');
+  await db.exec('reset role; set role authenticated');
+  assert.equal((await readOrder()).refund_review,true);
+  const firstPaid=(await db.query('select * from orders where id=$1',[second])).rows[0];
+  assert.equal(firstPaid.refunded_cents,740);
+  assert.equal(firstPaid.refund_review,false);
+  const wave=await preview(ids);
+  const next=wave.find(r=>r.order_id===second);
+  assert.equal(next.amount,738);
+  assert.equal(next.full,true);
+  assert.equal(next.lines.length,1);
+  assert.equal(wave.find(r=>r.order_id===buyer.id).route,'review');
+  const batch2=await approve(ids,wave);
+  const j2=(await db.query('select id from refund_jobs where batch_id=$1',[batch2])).rows[0];
+  await db.exec('reset role; set role service_role');
+  await finish(j2.id,'succeeded','re_second');
+  await db.exec('reset role; set role authenticated');
+  assert.equal((await db.query('select status from orders where id=$1',[second])).rows[0].status,'refunded');
+  assert.ok(!(await preview(ids)).some(p=>p.order_id===second));
+  await db.query("update orders set status='paid' where id=$1",[late]);
+  await assert.rejects(db.query("update orders set status='fulfilled' where id=$1",[late]),/unavailable varieties/);
+  assert.equal((await preview(ids)).find(p=>p.order_id===late).route,'offline');
+  await db.exec('reset role; set role anon');
+  await assert.rejects(preview(ids),/permission denied/);
 });

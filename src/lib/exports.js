@@ -12,6 +12,12 @@ export function exportableOrders(orders) {
   return (orders || []).filter(o => EXPORT_STATUSES.includes(o.status));
 }
 
+// A pending payment can settle after a batch has already been approved.
+export function needsRefundReview(order) {
+  return order.refund_review || (order.status === 'paid' &&
+    order.order_items?.some(i => i.withdrawn && i.refunded_qty < i.quantity));
+}
+
 function statusCounts(orders) {
   const counts = {};
   for (const o of orders) counts[o.status] = (counts[o.status] || 0) + 1;

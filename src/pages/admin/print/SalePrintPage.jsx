@@ -4,7 +4,7 @@ import { useSite } from '../../../contexts/SiteContext';
 import { useSiteMembership } from '../../../hooks/useSiteMembership';
 import { useSale } from '../../../hooks/useSale';
 import { useOrders } from '../../../hooks/useOrders';
-import { aggregateGrower, groupPickup, dollars } from '../../../lib/exports';
+import { needsRefundReview, aggregateGrower, groupPickup, dollars } from '../../../lib/exports';
 import { LoginForm, CenteredMessage } from '../../../components/admin/AuthGate';
 
 // Print-optimized pages at /admin/sales/:id/print/:kind (grower|pickup).
@@ -36,7 +36,7 @@ function PrintBody({ saleId, kind, role }) {
   if (error) return <CenteredMessage>Could not load orders. Retry before printing.</CenteredMessage>;
   if (!sale) return <CenteredMessage>Sale not found.</CenteredMessage>;
 
-  if (orders.some(o => o.refund_review)) {
+  if (orders.some(needsRefundReview)) {
     return <CenteredMessage>Resolve outstanding refunds in Orders before printing.</CenteredMessage>;
   }
   return (

@@ -1,3 +1,4 @@
+import { refundRequest, refundEvent } from './refunds.js';
 import { pickupText } from '../lib/sale.js';
 import { dollars } from '../lib/exports.js';
 import { createClient } from '@supabase/supabase-js';
@@ -21,6 +22,7 @@ export default {
     try {
       // Server-only allowlist keyed by immutable site UUID, never a caller-supplied merchant.
       const configs = JSON.parse(env.SALE_ACCOUNTS || '{}');
+      if (url.pathname === '/api/refund-job') return await refundRequest(request,db,configs,env);
       if (url.pathname === '/api/stripe-webhook') {
         const site = url.searchParams.get('site_id');
         if (!uuid.test(site) || !configs[site]) return fail('Unknown account');
@@ -40,6 +42,7 @@ export default {
       if (!validCart(body)) return fail('Check your cart and contact details');
       return await checkout(db, configs, env, body);
     } catch {
+      if (url.pathname === '/api/refund-job') return fail('Check refund history, then resume the same batch.',503);
       return fail('Unable to confirm checkout. Retry with the same cart.',503);
     }
   },
@@ -101,11 +104,18 @@ async function webhook(request, db, site, config, env) {
   if (!await verifyStripe(raw,request.headers.get('stripe-signature'),config.webhook)) return fail('Invalid signature');
   const event = JSON.parse(raw);
   if (event.livemode !== config.key?.startsWith('sk_live_')) return fail('Wrong environment');
-  if (!['checkout.session.completed','checkout.session.expired','charge.refunded'].includes(event.type)) return ok();
+  const refund = ['refund.created','refund.updated','refund.failed'].includes(event.type);
+  if (!refund && !['checkout.session.completed','checkout.session.expired','charge.refunded'].includes(event.type)) return ok();
   const obj = event.data.object;
   if (obj.metadata?.site !== site || !uuid.test(obj.metadata.order)) return ok();
+  if (refund) {
+    await refundEvent(db,obj,site,config,env);
+    return ok();
+  }
   let order = await read(db.from('orders').select('*').eq('id',obj.metadata.order).eq('site_id',site).single());
   if (event.type === 'charge.refunded' && order.status === 'pending') return fail('Retry after settlement',503);
+  // An individual refund event carries the job and definitive status.
+  if (event.type === 'charge.refunded' && order.active_refund) return fail('Retry after refund settlement',503);
   const change = stripeChange(event.type,obj,order);
   if (change) {
     order = await read(db.from('orders').update(change).eq('id',order.id).eq('site_id',site)
