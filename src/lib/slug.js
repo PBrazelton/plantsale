@@ -38,7 +38,7 @@ export function tenantSlugFromHostname(host) {
  * production. `path` should start with '/'.
  */
 export function siteUrl(slug, path = '/') {
-  if (isLocalHostname(window.location.hostname)) {
+  if (window.location.hostname !== PROD_ZONE && !tenantSlugFromHostname(window.location.hostname)) {
     return `${path}?site=${slug}`;
   }
   return `https://${slug}.${PROD_ZONE}${path}`;

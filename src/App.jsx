@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
-import { isLocalHostname } from './lib/slug';
+import { tenantSlugFromHostname } from './lib/slug';
 import { CartProvider } from './hooks/useCart';
 import { SiteProvider, useSite } from './contexts/SiteContext';
 import ThemeScope from './components/ThemeScope';
@@ -35,7 +35,6 @@ export default function App() {
       <SiteProvider>
         <KeepSiteParam />
         <SiteGate>
-          <CartProvider>
             <Routes>
               {/* Storefront routes render inside the site's ThemeScope.
                   /admin stays OUTSIDE it — the admin keeps the neutral
@@ -73,7 +72,6 @@ export default function App() {
                 <Route path="library/:id" element={<PlantLibraryForm />} />
               </Route>
             </Routes>
-          </CartProvider>
         </SiteGate>
       </SiteProvider>
     </BrowserRouter>
@@ -91,7 +89,7 @@ function KeepSiteParam() {
   const { site } = useSite();
 
   useEffect(() => {
-    if (!site || !isLocalHostname(window.location.hostname)) return;
+    if (!site || tenantSlugFromHostname(window.location.hostname)) return;
     const params = new URLSearchParams(location.search);
     if (!params.has('site')) {
       params.set('site', site.slug);
@@ -110,7 +108,7 @@ function ThemedStorefront() {
   const theme = useMemo(() => resolveSiteTheme(site), [site]);
   return (
     <ThemeScope theme={theme} style={{ minHeight: '100vh' }}>
-      <Outlet />
+      <CartProvider><Outlet /></CartProvider>
     </ThemeScope>
   );
 }

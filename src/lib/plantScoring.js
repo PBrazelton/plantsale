@@ -243,7 +243,7 @@ function buildContext(plants, cart = {}) {
   const types = { forb: 0, grass: 0, fern: 0, shrub: 0 };
   const colors = {};
   let pollinatorCount = 0;
-  const cartNames = new Set(Object.keys(cart));
+  const cartNames = new Set(Object.values(cart).map(item => item.name));
 
   for (const p of plants) {
     parseSunSoil(p.sun).forEach((s) => sunSet.add(s));
@@ -311,7 +311,7 @@ export function getCartRecommendations(cartItems, catalog, limit = 5) {
 
   // Resolve cart items to full plant objects from catalog
   const cartPlants = cartItems
-    .map((item) => catalog.find((p) => p.name === item.name))
+    .map((item) => catalog.find((p) => p.sale_plant_id === item.salePlantId))
     .filter(Boolean);
 
   if (cartPlants.length === 0) return [];

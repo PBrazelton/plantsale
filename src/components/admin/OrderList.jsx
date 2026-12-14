@@ -22,8 +22,9 @@ export function maskName(name) {
 }
 
 export default function OrderList({ orders, loading, canSeePII, canManage, onChanged, emptyText = 'No orders yet.' }) {
-  async function markFulfilled(orderId) {
-    const { error } = await supabase.from('orders').update({ status: 'fulfilled' }).eq('id', orderId);
+  async function changeStatus(order, status) {
+    if (status !== 'fulfilled' && !window.confirm('Record this offline order as ' + status + '? This does not move money.')) return;
+    const { error } = await supabase.from('orders').update({ status }).eq('id', order.id).eq('status',order.status).select('id').single();
     if (error) alert(error.message);
     else onChanged?.();
   }
@@ -36,20 +37,18 @@ export default function OrderList({ orders, loading, canSeePII, canManage, onCha
       order={order}
       canSeePII={canSeePII}
       canManage={canManage}
-      onMarkFulfilled={() => markFulfilled(order.id)}
+      onStatus={status => changeStatus(order, status)}
     />
   ));
 }
 
-export function OrderRow({ order, canSeePII, canManage, onMarkFulfilled }) {
+export function OrderRow({ order, canSeePII, canManage, onStatus }) {
   const [expanded, setExpanded] = useState(false);
   const items = order.order_items || [];
   // Viewers get server-masked names (orders_masked view); the client
   // masking stays as belt-and-braces for any full row that slips through.
   const displayName = canSeePII ? order.customer_name : maskName(order.customer_name);
   const dollars = (order.total_cents / 100).toFixed(2);
-  const terminal = order.status === 'fulfilled' || order.status === 'cancelled' || order.status === 'refunded';
-
   return (
     <div style={{ borderBottom: `1px dashed ${colors.borderLight}`, padding: '14px 0' }}>
       <button onClick={() => setExpanded((v) => !v)} style={{ ...btnReset, display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', textAlign: 'left', background: 'none' }}>
@@ -82,9 +81,19 @@ export function OrderRow({ order, canSeePII, canManage, onMarkFulfilled }) {
               <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', color: colors.textMuted }}>${((it.unit_price_cents * it.quantity) / 100).toFixed(2)}</span>
             </div>
           ))}
-          {canManage && !terminal && (
-            <button onClick={onMarkFulfilled} style={{ ...styles.buttonPrimary, marginTop: 12 }}>Mark fulfilled</button>
-          )}
+          {canManage && <>
+            <p>#{order.id.slice(0,8)} · {order.payment_method || 'Legacy'}
+              {order.email_error && ' · Email not sent, follow up manually'}
+              {order.refund_review && ' · Partial refund, reconcile before export'}
+            </p>
+            {order.payment_method === 'offline' && order.status === 'pending' && <>
+              <button onClick={()=>onStatus('paid')} style={styles.buttonPrimary}>Record payment</button>
+              <button onClick={()=>onStatus('cancelled')} style={styles.buttonMuted}>Cancel reservation</button>
+            </>}
+            {order.status === 'paid' && <button onClick={()=>onStatus('fulfilled')} style={styles.buttonPrimary}>Mark fulfilled</button>}
+            {order.payment_method === 'offline' && ['paid','fulfilled'].includes(order.status) &&
+              <button onClick={()=>onStatus('refunded')} style={styles.buttonMuted}>Record full refund</button>}
+          </>}
         </div>
       )}
     </div>

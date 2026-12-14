@@ -11,27 +11,44 @@ import { useSite } from '../contexts/SiteContext';
  */
 export function useOrders({ role, saleId = null, limit = null }) {
   const { site } = useSite();
+  const siteId = site?.id;
   const [state, setState] = useState({ data: [], loading: true, error: null });
   const isPrivileged = role === 'owner' || role === 'admin';
 
   const refresh = useCallback(async () => {
-    if (!site?.id || !role) return;
+    if (!siteId || !role) return;
     let data, error;
     if (isPrivileged) {
       // Two composite FKs from order_items to orders — name the one we want.
-      let q = supabase
-        .from('orders')
-        .select('*, order_items:order_items!order_items_order_id_site_id_fkey(*)')
-        .eq('site_id', site.id)
-        .order('created_at', { ascending: false });
-      if (saleId) q = q.eq('sale_id', saleId);
-      if (limit) q = q.limit(limit);
-      ({ data, error } = await q);
+      // Never silently export only the first PostgREST page.
+      data = [];
+      const pageSize = limit || 250;
+      let count;
+      do {
+        let q = supabase
+          .from('orders')
+          .select('*, order_items:order_items!order_items_order_id_site_id_fkey(*)', { count: 'exact' })
+          .eq('site_id', siteId)
+          .order('created_at', { ascending: false }).order('id');
+        if (saleId) q = q.eq('sale_id', saleId);
+        const page = await q.range(data.length, data.length + pageSize - 1);
+        if (page.error) { error = page.error; break; }
+        if ((count != null && count !== page.count) || page.data.some(order =>
+          order.order_items.reduce((sum, item) => sum + item.quantity, 0) !== order.item_count)) {
+          error = new Error('Order data changed or is incomplete. Reload before exporting.');
+          break;
+        }
+        count = page.count;
+        data.push(...page.data);
+        if (!page.data.length || limit) break;
+      } while (data.length < count);
+      if (!limit && !error && data.length !== count) error = new Error('Incomplete export');
+      if (error) data = [];
     } else {
       let q = supabase
         .from('orders_masked')
         .select('*')
-        .eq('site_id', site.id)
+        .eq('site_id', siteId)
         .order('created_at', { ascending: false });
       if (saleId) q = q.eq('sale_id', saleId);
       if (limit) q = q.limit(limit);
@@ -50,7 +67,7 @@ export function useOrders({ role, saleId = null, limit = null }) {
       }
     }
     setState({ data: data || [], loading: false, error });
-  }, [site?.id, role, isPrivileged, saleId, limit]);
+  }, [siteId, role, isPrivileged, saleId, limit]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

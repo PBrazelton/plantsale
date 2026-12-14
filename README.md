@@ -1,3 +1,5 @@
+See [Unity spring launch guide](UNITY-LAUNCH.md) for staging, sale rules, the wholesale draft, tests and deployment.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

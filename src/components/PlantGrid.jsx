@@ -15,13 +15,13 @@ export default function PlantGrid({ plants, cart, onAdd, catalog }) {
     >
       {plants.map((p, i) => (
         <div
-          key={p.name + i}
+          key={p.sale_plant_id}
           className="pc"
           style={{ animationDelay: `${Math.min(i * 0.03, 0.5)}s` }}
         >
           <PlantCard
             plant={p}
-            qty={cart[p.name]?.quantity || 0}
+            qty={cart[p.sale_plant_id]?.quantity || 0}
             onAdd={onAdd}
             expanded={expandedId === p.id}
             onExpand={() => setExpandedId(expandedId === p.id ? null : p.id)}

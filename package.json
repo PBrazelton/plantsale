@@ -11,7 +11,9 @@
     "deploy": "vite build && wrangler deploy",
     "ingest": "node scripts/ingest-library.mjs",
     "migrate:v3": "node scripts/migrate-to-v3.mjs",
-    "db:rebuild": "supabase db reset && npm run ingest && npm run migrate:v3"
+    "db:rebuild": "supabase db reset && npm run ingest && npm run migrate:v3",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "start": "node scripts/serve.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.101.1",
@@ -23,6 +25,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@cloudflare/vite-plugin": "^1.32.3",
     "@eslint/js": "^9.39.4",
     "@types/react": "^19.2.14",

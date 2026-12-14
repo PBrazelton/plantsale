@@ -13,7 +13,7 @@ function slugifyFilename(title) {
 /** Exports tab body (owner/admin only — SaleDetail gates the tab). */
 export default function SaleExports({ sale, role }) {
   const { site } = useSite();
-  const { data: orders, loading } = useOrders({ role, saleId: sale.id });
+  const { data: orders, loading, error } = useOrders({ role, saleId: sale.id });
   // New tab = fresh page load: the URL must carry the tenant itself
   // (?site= locally, subdomain in prod).
   const printUrl = (kind) => siteUrl(site.slug, `/admin/sales/${sale.id}/print/${kind}`);
@@ -39,6 +39,7 @@ export default function SaleExports({ sale, role }) {
 
   if (loading) return <Card><p style={{ color: colors.textMuted }}>Loading…</p></Card>;
 
+  if (error) return <Card>Could not load orders. Retry before exporting.</Card>;
   const counts = Object.entries(grower.countsByStatus)
     .map(([s, n]) => `${n} ${s}`)
     .join(' · ');
@@ -47,10 +48,24 @@ export default function SaleExports({ sale, role }) {
     <>
       <Card>
         <SectionHeading>Grower list</SectionHeading>
+        {orders.some(o => o.refund_review) && <p role="alert">Partial refunds are included at original quantities. Review affected orders before sending.</p>}
+        {orders.some(o => o.email_error) && <p role="alert">Some confirmations were not sent. Check the Orders tab for follow-up.</p>}
         <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
           {grower.totalQty} plants across {grower.orderCount} orders
           {counts && <> ({counts})</>} · total {dollars(grower.totalCents)}.
-          Cancelled and refunded orders are excluded.
+          Only paid and fulfilled orders count. {orders.filter(o => o.status === 'pending').length} pending.
+        </p>
+        <strong>Buy {grower.totalBuy} plants including {grower.totalExtra} extras</strong>
+        <div style={{overflowX: 'auto'}}>
+          <table style={{width:'100%', textAlign:'right', marginBlock:12}}>
+            <thead><tr><th style={{textAlign:'left'}}>Plant</th><th>Ordered</th><th>Pack</th><th>Buy</th><th>Extras</th></tr></thead>
+            <tbody>{grower.lines.map(l => <tr key={l.plant_name + l.pack}>
+              <td style={{textAlign:'left'}}>{l.plant_name}</td><td>{l.quantity}</td><td>{l.pack}</td>
+              <td><strong>{l.buy}</strong></td><td>{l.extra}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <p>Confirm pack sizes and availability with the grower before sending. Pickup lists use customer quantities.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button onClick={downloadCsv} disabled={!grower.lines.length}>Download CSV</Button>

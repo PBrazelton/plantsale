@@ -29,9 +29,10 @@ export default function SalePrintPage() {
 
 function PrintBody({ saleId, kind, role }) {
   const { sale, loading: saleLoading } = useSale(saleId);
-  const { data: orders, loading: ordersLoading } = useOrders({ role, saleId });
+  const { data: orders, loading: ordersLoading, error } = useOrders({ role, saleId });
 
   if (saleLoading || ordersLoading) return <CenteredMessage>Preparing…</CenteredMessage>;
+  if (error) return <CenteredMessage>Could not load orders. Retry before printing.</CenteredMessage>;
   if (!sale) return <CenteredMessage>Sale not found.</CenteredMessage>;
 
   return (
@@ -79,13 +80,14 @@ function GrowerList({ sale, orders }) {
       <p style={{ color: '#555', fontSize: 13, marginTop: 0 }}>
         {g.totalQty} plants across {g.orderCount} orders · generated {new Date().toLocaleDateString()}
       </p>
+      {orders.some(o => o.refund_review) && <p>Check partial refunds before sending. Original quantities are shown.</p>}
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
           <tr style={{ borderBottom: '2px solid #111', textAlign: 'left' }}>
             <th style={{ padding: '6px 4px' }}>PLANT</th>
-            <th style={{ padding: '6px 4px', textAlign: 'right' }}>QTY</th>
-            <th style={{ padding: '6px 4px', textAlign: 'right' }}>UNIT</th>
-            <th style={{ padding: '6px 4px', textAlign: 'right' }}>EXT</th>
+            <th style={{ padding: '6px 4px', textAlign: 'right' }}>ORDERED</th>
+            <th style={{ padding: '6px 4px', textAlign: 'right' }}>BUY</th>
+            <th style={{ padding: '6px 4px', textAlign: 'right' }}>EXTRAS</th>
           </tr>
         </thead>
         <tbody>
@@ -93,15 +95,15 @@ function GrowerList({ sale, orders }) {
             <tr key={i} style={{ borderBottom: '1px solid #ddd' }}>
               <td style={{ padding: '5px 4px' }}>{l.plant_name}</td>
               <td style={{ padding: '5px 4px', textAlign: 'right' }}>{l.quantity}</td>
-              <td style={{ padding: '5px 4px', textAlign: 'right' }}>{dollars(l.unit_price_cents)}</td>
-              <td style={{ padding: '5px 4px', textAlign: 'right' }}>{dollars(l.ext_cents)}</td>
+              <td style={{ padding: '5px 4px', textAlign: 'right' }}>{l.buy}</td>
+              <td style={{ padding: '5px 4px', textAlign: 'right' }}>{l.extra}</td>
             </tr>
           ))}
           <tr style={{ borderTop: '2px solid #111', fontWeight: 700 }}>
             <td style={{ padding: '6px 4px' }}>TOTAL</td>
             <td style={{ padding: '6px 4px', textAlign: 'right' }}>{g.totalQty}</td>
-            <td />
-            <td style={{ padding: '6px 4px', textAlign: 'right' }}>{dollars(g.totalCents)}</td>
+            <td style={{ textAlign: 'right' }}>{g.totalBuy}</td>
+            <td style={{ textAlign: 'right' }}>{g.totalExtra}</td>
           </tr>
         </tbody>
       </table>

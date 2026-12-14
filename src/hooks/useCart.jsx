@@ -1,14 +1,9 @@
+import { changeQuantity } from '../lib/cart';
+import { useCurrentSale } from './useCurrentSale';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useSite } from '../contexts/SiteContext';
 
 const CartContext = createContext(null);
-
-// Cart storage is scoped per tenant — with multiple sites on one origin
-// (local dev especially), carts must not bleed across storefronts.
-// (The pre-v3 key was 'unity-plant-cart'; old carts are simply orphaned.)
-function storageKey(site) {
-  return site?.slug ? `plant-cart-${site.slug}` : 'plant-cart';
-}
 
 function loadCart(key) {
   try {
@@ -21,39 +16,19 @@ function loadCart(key) {
 
 export function CartProvider({ children }) {
   const { site } = useSite();
-  const key = storageKey(site);
-  const [cart, setCart] = useState(() => loadCart(key));
+  const { sale } = useCurrentSale();
+  const key = `cart-v2:${site?.id}:${sale?.id}`;
+  return <SaleCart key={key} storageKey={key}>{children}</SaleCart>;
+}
 
-  // Re-load when the tenant changes (e.g. ?site= switch without reload).
+function SaleCart({ children, storageKey }) {
+  const [cart, setCart] = useState(() => loadCart(storageKey));
   useEffect(() => {
-    setCart(loadCart(key));
-  }, [key]);
-
-  useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(cart));
-  }, [key, cart]);
+    localStorage.setItem(storageKey, JSON.stringify(cart));
+  }, [storageKey, cart]);
 
   const addToCart = useCallback((plant, delta) => {
-    setCart((prev) => {
-      const itemKey = plant.name || plant.n;
-      const current = prev[itemKey]?.quantity || 0;
-      const next = current + delta;
-      if (next <= 0) {
-        const { [itemKey]: _, ...rest } = prev;
-        return rest;
-      }
-      return {
-        ...prev,
-        [itemKey]: {
-          plantId: plant.id || plant.plantId,
-          salePlantId: plant.sale_plant_id || prev[itemKey]?.salePlantId || null,
-          name: itemKey,
-          commonName: plant.commonName || plant.common_name || itemKey.split('(')[0].trim(),
-          price: plant.price || plant.p,
-          quantity: next,
-        },
-      };
-    });
+    setCart(prev => changeQuantity(prev, plant, delta));
   }, []);
 
   const clearCart = useCallback(() => setCart({}), []);

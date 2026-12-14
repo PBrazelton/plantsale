@@ -56,7 +56,7 @@ export default function CompanionCard({ plant, reason, onAdd }) {
             textOverflow: 'ellipsis',
           }}
         >
-          {common}
+          {common}{plant.is_jumbo ? ' JUMBO' : ''}
         </div>
         <div
           style={{
@@ -102,7 +102,7 @@ export default function CompanionCard({ plant, reason, onAdd }) {
             minHeight: 32,
           }}
         >
-          + Add
+          {plant.minimum > 1 ? '+ Add ' + plant.minimum : '+ Add'}
         </button>}
       </div>
     </div>

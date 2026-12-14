@@ -5,9 +5,8 @@
 // renaming or deleting a plant after orders exist must not alter
 // historical grower/pickup lists.
 
-// Cancelled and refunded orders are excluded; everything else counts
-// (Stripe is stubbed, so real orders currently sit at 'pending').
-export const EXPORT_STATUSES = ['pending', 'paid', 'fulfilled'];
+// Pending includes abandoned Stripe sessions and unpaid offline orders.
+export const EXPORT_STATUSES = ['paid', 'fulfilled'];
 
 export function exportableOrders(orders) {
   return (orders || []).filter(o => EXPORT_STATUSES.includes(o.status));
@@ -19,33 +18,29 @@ function statusCounts(orders) {
   return counts;
 }
 
-/**
- * Grower list: group items by (plant_name, unit_price_cents), sum
- * quantities, compute extended totals. Two snapshots sharing name AND
- * price merge deliberately — including plant_id would split one plant
- * across deleted/live rows.
- */
+// A price change during a sale must not trigger a second pack purchase.
+// Aggregate customer revenue separately from quantities for the nursery.
 export function aggregateGrower(orders) {
   const included = exportableOrders(orders);
   const groups = new Map();
   for (const order of included) {
     for (const item of order.order_items || []) {
-      const key = `${item.plant_name}|${item.unit_price_cents}`;
-      const g = groups.get(key) || { plant_name: item.plant_name, unit_price_cents: item.unit_price_cents, quantity: 0 };
+      const pack = item.pack_size ?? 1;
+      const key = JSON.stringify([item.plant_name, pack]);
+      const g = groups.get(key) ?? { plant_name: item.plant_name, pack, quantity: 0, ext_cents: 0 };
       g.quantity += item.quantity;
+      g.ext_cents += item.quantity * item.unit_price_cents;
       groups.set(key, g);
     }
   }
-  const lines = [...groups.values()]
-    .map(g => ({ ...g, ext_cents: g.quantity * g.unit_price_cents }))
-    .sort((a, b) =>
-      a.plant_name.localeCompare(b.plant_name) || a.unit_price_cents - b.unit_price_cents);
+  const lines = [...groups.values()].map(g => {
+    const buy = Math.ceil(g.quantity / g.pack) * g.pack;
+    return { ...g, buy, extra: buy - g.quantity };
+  }).sort((a, b) => a.plant_name.localeCompare(b.plant_name));
+  const sum = key => lines.reduce((n, line) => n + line[key], 0);
   return {
-    lines,
-    totalQty: lines.reduce((s, l) => s + l.quantity, 0),
-    totalCents: lines.reduce((s, l) => s + l.ext_cents, 0),
-    orderCount: included.length,
-    countsByStatus: statusCounts(included),
+    lines, totalQty: sum('quantity'), totalBuy: sum('buy'), totalExtra: sum('extra'),
+    totalCents: sum('ext_cents'), orderCount: included.length, countsByStatus: statusCounts(included),
   };
 }
 
@@ -54,15 +49,15 @@ export function dollars(cents) {
 }
 
 function csvCell(value) {
-  const s = String(value);
+  const s = String(value).replace(/^[=+@-]/, "'$&");
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function growerCsv(result) {
   const rows = [
-    ['PLANT', 'QTY', 'UNIT', 'EXT'],
-    ...result.lines.map(l => [l.plant_name, l.quantity, dollars(l.unit_price_cents), dollars(l.ext_cents)]),
-    ['TOTAL', result.totalQty, '', dollars(result.totalCents)],
+    ['PLANT', 'ORDERED', 'PACK SIZE', 'BUY', 'EXTRAS', 'CUSTOMER TOTAL'],
+    ...result.lines.map(l => [l.plant_name, l.quantity, l.pack, l.buy, l.extra, dollars(l.ext_cents)]),
+    ['TOTAL', result.totalQty, '', result.totalBuy, result.totalExtra, dollars(result.totalCents)],
   ];
   return rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
 }
@@ -71,7 +66,7 @@ export function growerCsv(result) {
 export function pasteText(result) {
   return result.lines
     // Strip the botanical parenthetical for the grower-friendly short form.
-    .map(l => `${l.quantity} ${l.plant_name.replace(/\s*\([^)]*\)\s*$/, '')}`)
+    .map(l => `${l.buy} ${l.plant_name.replace(/\s*\([^)]*\)\s*$/, '')}`)
     .join('\n');
 }
 

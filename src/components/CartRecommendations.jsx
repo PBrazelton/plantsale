@@ -34,7 +34,7 @@ export default function CartRecommendations({ catalog, onAdd }) {
   const cartPlants = useMemo(() => {
     if (!catalog) return [];
     return cartItems
-      .map((item) => catalog.find((p) => p.name === item.name))
+      .map((item) => catalog.find((p) => p.sale_plant_id === item.salePlantId))
       .filter(Boolean);
   }, [cartItems, catalog]);
 

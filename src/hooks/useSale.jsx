@@ -17,20 +17,21 @@ export const ALLOWED_TRANSITIONS = {
 /** One sale + its sale_plants (nested plant + primary image). */
 export function useSale(saleId) {
   const { site } = useSite();
+  const siteId = site?.id;
   const [state, setState] = useState({ sale: null, salePlants: [], loading: true, error: null });
 
   const refresh = useCallback(async () => {
-    if (!saleId || !site?.id) return;
+    if (!saleId || !siteId) return;
     const [{ data: sale, error: e1 }, { data: sps, error: e2 }] = await Promise.all([
-      supabase.from('sales').select('*').eq('id', saleId).maybeSingle(),
+      supabase.from('sales').select('*').eq('id', saleId).eq('site_id', siteId).maybeSingle(),
       supabase
         .from('sale_plants')
         .select('*, plant:plants(id, common_name, botanical_name, category, is_jumbo, is_pollinator, is_active, plant_images(public_url, is_primary))')
-        .eq('sale_id', saleId)
+        .eq('sale_id', saleId).eq('site_id', siteId)
         .order('sort_order'),
     ]);
     setState({ sale: sale || null, salePlants: sps || [], loading: false, error: e1 || e2 });
-  }, [saleId, site?.id]);
+  }, [saleId, siteId]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -54,11 +55,11 @@ export function useSale(saleId) {
 
   const addPlants = useCallback(async (rows) => {
     const { error } = await supabase.from('sale_plants').insert(
-      rows.map(r => ({ sale_id: saleId, site_id: site.id, ...r }))
+      rows.map(r => ({ sale_id: saleId, site_id: siteId, ...r }))
     );
     if (!error) await refresh();
     return { error };
-  }, [saleId, site?.id, refresh]);
+  }, [saleId, siteId, refresh]);
 
   const updateSalePlant = useCallback(async (salePlantId, fields) => {
     const { error } = await supabase.from('sale_plants').update(fields).eq('id', salePlantId);

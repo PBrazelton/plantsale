@@ -1,3 +1,5 @@
+import { canOrder } from '../lib/cart';
+import { fingerprint } from '../api/payments';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
@@ -16,15 +18,16 @@ export default function Checkout() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Deep-link guard for display-only sites (the order_insert_guard
-  // trigger is the real backstop server-side).
-  if (site?.checkout_enabled === false) {
+  const [offline, setOffline] = useState(false);
+  const method = sale?.checkout_mode === 'offline' || (sale?.checkout_mode === 'both' && offline) ? 'offline' : 'stripe';
+  if (saleLoading) return <p>Loading checkout…</p>;
+  if (!canOrder(sale, site)) {
     return (
       <div style={{ padding: 40, textAlign: 'center', fontFamily: fonts.body }}>
         <h2 style={{ fontFamily: fonts.display, fontSize: 36, color: colors.textDark }}>
           Online ordering isn't available
         </h2>
-        <p style={{ color: colors.textMuted }}>This site's catalog is browse-only.</p>
+        <p style={{ color: colors.textMuted }}>Ordering is currently closed.</p>
         <button
           onClick={() => navigate('/')}
           style={{
@@ -79,28 +82,35 @@ export default function Checkout() {
     setLoading(true);
     setError(null);
     try {
+      const payload = {
+        site_id: site.id, sale_id: sale.id, method,
+        customer_name: name.trim(), customer_email: email.trim(), customer_phone: phone.trim() || null,
+        items: cartItems.map(i => ({
+          sale_plant_id: i.salePlantId, quantity: i.quantity, price_cents: Math.round(i.price * 100),
+        })),
+      };
+      const attempt = 'checkout:' + await fingerprint(payload);
+      const key = sessionStorage.getItem(attempt) || crypto.randomUUID();
+      sessionStorage.setItem(attempt, key);
       const res = await fetch('/api/create-checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sale_id: sale.id,
-          customer_name: name,
-          customer_email: email,
-          customer_phone: phone || null,
-          items: cartItems.map((i) => ({
-            sale_plant_id: i.salePlantId,
-            quantity: i.quantity,
-          })),
-        }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, key }),
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 409) sessionStorage.removeItem(attempt);
         setError(data.error || 'Something went wrong placing your order.');
         setLoading(false);
         return;
       }
-      // TODO (payments spec): redirect to data.url (Stripe Checkout session).
-      // For now, go straight to the confirmation page.
+      sessionStorage.setItem('order:' + data.order_id, JSON.stringify({
+        attempt, key, siteId: site.id, saleId: sale.id, method, emailed: data.emailed,
+      }));
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      sessionStorage.removeItem(attempt);
       clearCart();
       navigate(`/success?order=${data.order_id}`);
     } catch (err) {
@@ -164,7 +174,7 @@ export default function Checkout() {
       >
         {cartItems.map((item) => (
           <div
-            key={item.name}
+            key={item.salePlantId}
             style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -196,6 +206,15 @@ export default function Checkout() {
       </div>
 
       <form onSubmit={handleSubmit}>
+        <p>Pickup {new Date(sale.pickup_at).toLocaleString()} at {sale.pickup_location}. {sale.pickup_info}</p>
+        {sale.checkout_mode === 'both' && <label>Payment
+          <select style={inputStyle} value={method} onChange={e=>setOffline(e.target.value === 'offline')}>
+            <option value="stripe">Card via Stripe</option>
+            <option value="offline">Pay offline</option>
+          </select>
+        </label>}
+        <p>{method === 'stripe' ? 'You’ll continue to Stripe to pay by card.' :
+          'No charge today. Arrange payment with the organizer. Only paid orders go to the grower.'}</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 24 }}>
           <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required style={inputStyle} />
           <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} required style={inputStyle} />
@@ -223,7 +242,7 @@ export default function Checkout() {
             letterSpacing: '0.03em',
           }}
         >
-          {loading ? 'Processing...' : 'Pay Now'}
+          {loading ? 'Processing...' : method === 'stripe' ? 'Continue to Stripe' : 'Reserve for offline payment'}
         </button>
       </form>
     </div>

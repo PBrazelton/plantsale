@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PLANTS_FALLBACK } from '../lib/plantData';
+import { canOrder } from '../lib/cart';
 import { useCart } from '../hooks/useCart';
 import { usePlants } from '../hooks/usePlants';
 import { useSite } from '../contexts/SiteContext';
@@ -193,7 +194,7 @@ function StepChip({ label, icon, selected, onClick }) {
 }
 
 function ResultCard({ plant, qty, onQty, onRemove }) {
-  const common = plant.common_name || plant.name.split('(')[0].trim();
+  const common = (plant.common_name || plant.name.split('(')[0].trim()) + (plant.is_jumbo ? ' JUMBO' : '');
   const type = plantType(plant.category);
   const color = normalizeColor(plant.color);
 
@@ -281,7 +282,7 @@ function ResultCard({ plant, qty, onQty, onRemove }) {
             >
               <button
                 onClick={() => onQty(-1)}
-                disabled={qty <= 1}
+                disabled={qty <= (plant.minimum ?? 1)}
                 style={{
                   ...btnReset,
                   background: 'transparent',
@@ -289,7 +290,7 @@ function ResultCard({ plant, qty, onQty, onRemove }) {
                   width: 34,
                   height: 32,
                   fontSize: 18,
-                  opacity: qty <= 1 ? 0.4 : 1,
+                  opacity: qty <= (plant.minimum ?? 1) ? 0.4 : 1,
                 }}
               >
                 {'−'}
@@ -343,12 +344,13 @@ export default function Wizard() {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { site } = useSite();
-  const checkoutEnabled = site?.checkout_enabled !== false;
+
   // The wizard scores/prices plants, so it needs the same projected
   // legacy shape the shop uses (price from sale_plants, composed name) —
   // the raw v3 plants table has neither, and querying it directly
   // crashed the results render.
-  const { allPlants, loading: catalogLoading } = usePlants('', 'All Plants', null);
+  const { sale, allPlants, loading: catalogLoading } = usePlants('', 'All Plants', null);
+  const checkoutEnabled = canOrder(sale, site);
   const catalog = supabase ? allPlants : PLANTS_FALLBACK;
   const [sun, setSun] = useState(null);
   const [soil, setSoil] = useState(null);
@@ -365,13 +367,13 @@ export default function Wizard() {
     if (!sun || !soil) return;
     const garden = buildGarden({ sun, soil, goal }, catalog, count);
     setResults(garden);
-    setQuantities(Object.fromEntries(garden.map((p) => [p.id, QTY_PER_PLANT])));
+    setQuantities(Object.fromEntries(garden.map((p) => [p.id, Math.max(p.minimum ?? 1, QTY_PER_PLANT)])));
   }
 
   function handleQty(plant, delta) {
     setQuantities((prev) => ({
       ...prev,
-      [plant.id]: Math.max(1, (prev[plant.id] ?? QTY_PER_PLANT) + delta),
+      [plant.id]: Math.max(plant.minimum ?? 1, (prev[plant.id] ?? QTY_PER_PLANT) + delta),
     }));
   }
 

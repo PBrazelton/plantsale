@@ -4,6 +4,7 @@ import SearchBar from '../components/SearchBar';
 import FilterBar from '../components/FilterBar';
 import PlantGrid from '../components/PlantGrid';
 import CartBar from '../components/CartBar';
+import { canOrder } from '../lib/cart';
 import { useCart } from '../hooks/useCart';
 import { usePlants } from '../hooks/usePlants';
 import { useSite } from '../contexts/SiteContext';
@@ -28,10 +29,11 @@ export default function Shop() {
   const [category, setCategory] = useState('All Plants');
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const { cart, cartCount, addToCart } = useCart();
-  const { plants, allPlants, loading } = usePlants(search, category, filters);
+  const { plants, sale, allPlants, loading } = usePlants(search, category, filters);
   const { site } = useSite();
+  const checkoutEnabled = canOrder(sale, site);
   // Display-only sites show the catalog with no ordering affordances.
-  const checkoutEnabled = site?.checkout_enabled !== false;
+
 
   const activeFilterCount = useMemo(
     () =>
@@ -58,6 +60,13 @@ export default function Shop() {
       }}
     >
       <Header />
+      {!loading && <div style={{padding: '12px 20px', color: colors.textDark}}>
+        <strong>{sale?.title || 'No current sale'}</strong>
+        {sale && (checkoutEnabled
+          ? <> · Minimum per variety: {sale.regular_min} regular or {sale.jumbo_min} jumbo. Orders close {new Date(sale.order_closes_at).toLocaleString()}.</>
+          : ' · Browsing only. Ordering is unavailable.')}
+        {sale?.pickup_at && <div>Pickup {new Date(sale.pickup_at).toLocaleString()} at {sale.pickup_location}</div>}
+      </div>}
       <SearchBar value={search} onChange={setSearch} />
       <FilterBar
         category={category}

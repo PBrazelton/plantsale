@@ -9,7 +9,7 @@ const noiseTexture = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns
 
 export default function CartBar({ catalog }) {
   const [showCart, setShowCart] = useState(false);
-  const { cart, cartItems, cartCount, cartTotal, addToCart } = useCart();
+  const { cartItems, cartCount, cartTotal, addToCart } = useCart();
   const navigate = useNavigate();
 
   if (cartCount === 0) return null;

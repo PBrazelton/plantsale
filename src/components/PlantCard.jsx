@@ -347,7 +347,7 @@ export default function PlantCard({ plant, qty, onAdd, expanded, onExpand, catal
                 boxShadow: `2px 2px 0 ${colors.blackAlpha(0.15)}`,
               }}
             >
-              + Add to Cart
+              {plant.minimum > 1 ? '+ Add ' + plant.minimum + ' (minimum)' : '+ Add to Cart'}
             </button>
           ))}
         </div>

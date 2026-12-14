@@ -6,7 +6,7 @@ import { useAdminSite } from '../../hooks/useAdminSite';
 import { useSitePlants } from '../../hooks/useSitePlants';
 import { useOrders } from '../../hooks/useOrders';
 import { fonts, colors, size, btnReset } from '../../lib/tokens';
-import { Card, SectionHeading, Badge, Button, ErrorBox, ConfirmDialog, Field, TextInput, TextArea } from '../../components/admin/ui';
+import { Card, SectionHeading, Badge, Button, ErrorBox, ConfirmDialog, Field, TextInput, TextArea, Select } from '../../components/admin/ui';
 import OrderList from '../../components/admin/OrderList';
 import SaleExports from './SaleExports';
 
@@ -346,10 +346,11 @@ function AddPlantsPicker({ addable, onAdd }) {
 // ---- Orders tab ------------------------------------------------------
 
 function OrdersTab({ role, saleId, canSeePII, canManage }) {
-  const { data: orders, loading, refresh } = useOrders({ role, saleId });
+  const { data: orders, loading, refresh, error } = useOrders({ role, saleId });
   return (
     <Card>
       <SectionHeading>Orders ({orders.length})</SectionHeading>
+      {error && <ErrorBox>{error.message}</ErrorBox>}
       <OrderList orders={orders} loading={loading} canSeePII={canSeePII} canManage={canManage} onChanged={refresh} emptyText="No orders for this sale yet." />
     </Card>
   );
@@ -366,6 +367,9 @@ function toLocalInput(iso) {
 
 function DetailsTab({ sale, canManage, updateSale }) {
   const [form, setForm] = useState({
+    regular_min: sale.regular_min, jumbo_min: sale.jumbo_min,
+    regular_pack: sale.regular_pack, jumbo_pack: sale.jumbo_pack,
+    checkout_mode: sale.checkout_mode,
     title: sale.title,
     description: sale.description || '',
     opens: toLocalInput(sale.order_opens_at),
@@ -394,6 +398,9 @@ function DetailsTab({ sale, canManage, updateSale }) {
       return;
     }
     const { error } = await updateSale({
+      regular_min: Number(form.regular_min), jumbo_min: Number(form.jumbo_min),
+      regular_pack: Number(form.regular_pack), jumbo_pack: Number(form.jumbo_pack),
+      checkout_mode: form.checkout_mode,
       title: form.title.trim(),
       description: form.description.trim() || null,
       order_opens_at: form.opens ? new Date(form.opens).toISOString() : null,
@@ -431,6 +438,24 @@ function DetailsTab({ sale, canManage, updateSale }) {
       <Field label="Pickup day"><TextInput type="datetime-local" value={form.pickupAt} onChange={set('pickupAt')} required={!isDraft} /></Field>
       <Field label="Pickup location"><TextInput value={form.pickupLocation} onChange={set('pickupLocation')} required={!isDraft} /></Field>
       <Field label="Pickup info shown to buyers (optional)"><TextArea value={form.pickupInfo} onChange={set('pickupInfo')} /></Field>
+      <Field label="Checkout">
+        <Select value={form.checkout_mode} onChange={set('checkout_mode')}>
+          <option value="disabled">Browse only</option>
+          <option value="offline">Offline payment</option>
+          <option value="stripe">Stripe</option>
+          <option value="both">Stripe or offline</option>
+        </Select>
+      </Field>
+      <SectionHeading>Quantities per variety</SectionHeading>
+      <p>Buyers may add singles above the minimum. Only the grower list rounds up to packs. Pack sizes lock after the first order.</p>
+      {['regular','jumbo'].map(kind => <div key={kind} style={{display:'flex', gap:12}}>
+        {['min','pack'].map(field => {
+          const key = kind + '_' + field;
+          return <Field key={key} label={(kind === 'regular' ? 'Regular' : 'Jumbo') + (field === 'min' ? ' minimum' : ' pack size')}>
+            <TextInput type="number" min="1" max="999" value={form[key]} onChange={set(key)} />
+          </Field>;
+        })}
+      </div>)}
       <Field label="Grower"><TextInput value={form.growerName} onChange={set('growerName')} /></Field>
       <Field label="Grower notes (internal)"><TextArea value={form.growerNotes} onChange={set('growerNotes')} /></Field>
       <ErrorBox>{error}</ErrorBox>

@@ -18,7 +18,7 @@ const CATEGORY_LABEL = {
 // legacy single-plant shape consumed by the storefront components.
 // Minimizes churn: PlantCard/Grid/CategoryPills keep working with
 // plant.name, plant.price (dollars), plant.image_url.
-function projectSalePlant(row) {
+function projectSalePlant(row, sale) {
   const plant = row.plant;
   if (!plant) return null;
 
@@ -32,6 +32,7 @@ function projectSalePlant(row) {
     // Legacy display fields
     id: plant.id,
     sale_plant_id: row.id,
+    minimum: (plant.is_jumbo ? sale.jumbo_min : sale.regular_min) ?? 1,
     name: legacyName,
     common_name: plant.common_name,
     botanical_name: plant.botanical_name,
@@ -89,7 +90,7 @@ export function usePlants(search, category, filters) {
         .order('sort_order', { ascending: true });
       if (cancelled) return;
       if (!error && data) {
-        setRows(data.map(projectSalePlant).filter(Boolean));
+        setRows(data.map(row => projectSalePlant(row, sale)).filter(Boolean));
       }
       setLoading(false);
     })();
@@ -140,5 +141,5 @@ export function usePlants(search, category, filters) {
     });
   }, [rows, search, category, filters]);
 
-  return { plants: filtered, allPlants: rows, loading: loading || saleLoading };
+  return { sale, plants: filtered, allPlants: rows, loading: loading || saleLoading };
 }

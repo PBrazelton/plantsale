@@ -5,7 +5,7 @@ export default function CartDrawer({ items, onAdd }) {
     <div style={{ maxHeight: '50vh', overflowY: 'auto', padding: '16px 20px 8px' }}>
       {items.map((item) => (
         <div
-          key={item.name}
+          key={item.salePlantId}
           style={{
             display: 'flex',
             alignItems: 'center',
