@@ -4,10 +4,10 @@ import { useSite } from '../../../contexts/SiteContext';
 import { useSiteMembership } from '../../../hooks/useSiteMembership';
 import { useSale } from '../../../hooks/useSale';
 import { useOrders } from '../../../hooks/useOrders';
-import { needsRefundReview, aggregateGrower, groupPickup, dollars } from '../../../lib/exports';
+import { needsRefundReview, aggregateGrower, groupPickup, signOrders, dollars } from '../../../lib/exports';
 import { LoginForm, CenteredMessage } from '../../../components/admin/AuthGate';
 
-// Print-optimized pages at /admin/sales/:id/print/:kind (grower|pickup).
+// Print-optimized pages at /admin/sales/:id/print/:kind (grower|pickup|signs).
 // Rendered OUTSIDE AdminLayout and ThemeScope: black-on-white, system
 // fonts, no chrome. Own auth gate — the pickup list is PII, so viewers
 // are denied outright and useOrders is only invoked once privileged
@@ -23,7 +23,7 @@ export default function SalePrintPage() {
   if (!site) return <CenteredMessage>No site found for this address.</CenteredMessage>;
   const privileged = role === 'owner' || role === 'admin';
   if (!privileged) return <CenteredMessage>Not authorized — exports require an owner or admin role.</CenteredMessage>;
-  if (kind !== 'grower' && kind !== 'pickup') return <CenteredMessage>Unknown export type.</CenteredMessage>;
+  if (!['grower', 'pickup', 'signs'].includes(kind)) return <CenteredMessage>Unknown export type.</CenteredMessage>;
 
   return <PrintBody saleId={id} kind={kind} role={role} />;
 }
@@ -46,6 +46,8 @@ function PrintBody({ saleId, kind, role }) {
           .no-print { display: none !important; }
           .pickup-block + .pickup-block { break-before: page; }
           body { margin: 0; }
+          .print-body.signs { padding: 0 !important; }
+          .name-sign:nth-child(2n+3) { break-before: page; }
         }
       `}</style>
 
@@ -54,9 +56,10 @@ function PrintBody({ saleId, kind, role }) {
         <button onClick={() => window.close()} style={toolbarBtn}>Close</button>
       </div>
 
-      <div style={{ maxWidth: 700, margin: '0 auto', padding: 24 }}>
+      <div className={'print-body ' + kind} style={{ maxWidth: 700, margin: '0 auto', padding: 24 }}>
         {kind === 'grower'
           ? <GrowerList sale={sale} orders={orders} />
+          : kind === 'signs' ? <NameSigns orders={orders} />
           : <PickupList sale={sale} orders={orders} />}
       </div>
     </div>
@@ -124,6 +127,24 @@ function PickupList({ sale, orders }) {
       </div>}
       <p>Paid {dollars(order.total_cents - (order.refunded_cents || 0))} after refunds · {order.payment_method === 'stripe' ? 'Card' : 'Recorded payment'}</p>
       <b>{order.status === 'fulfilled' ? 'Already collected' : '☐ Collected by ______________________'}</b>
+    </section>;
+  });
+}
+
+// Readable from a few steps away. Long names shrink to stay on the sign.
+function NameSigns({ orders }) {
+  return signOrders(orders).map(order => {
+    const title = order.pickup_label || order.customer_name;
+    const fontSize = title.length <= 14 ? 76 : title.length <= 28 ? 56 : title.length <= 60 ? 38 : 26;
+    const plants = order.items.reduce((n, i) => n + i.pack_qty, 0);
+    return <section className="name-sign" key={order.id} style={{
+      height: '4.6in', boxSizing: 'border-box', overflow: 'hidden', overflowWrap: 'anywhere', breakInside: 'avoid',
+      display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center',
+      padding: '0 24px', borderBottom: '1px dashed #999',
+    }}>
+      <div style={{ fontSize, fontWeight: 700, lineHeight: 1.1 }}>{title}</div>
+      {order.pickup_label && <div style={{ fontSize: 26, marginTop: 14 }}>{order.customer_name}</div>}
+      <div style={{ fontSize: 20, marginTop: 14 }}>Order #{order.id.slice(0, 8)} · {plants} {plants === 1 ? 'plant' : 'plants'}</div>
     </section>;
   });
 }

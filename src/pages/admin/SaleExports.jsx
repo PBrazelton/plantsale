@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useOrders } from '../../hooks/useOrders';
 import { useSite } from '../../contexts/SiteContext';
-import { needsRefundReview, aggregateGrower, growerCsv, pasteText, dollars, groupPickup } from '../../lib/exports';
+import { needsRefundReview, aggregateGrower, growerCsv, pasteText, dollars, groupPickup, signOrders } from '../../lib/exports';
 import { siteUrl } from '../../lib/slug';
 import { colors, size } from '../../lib/tokens';
 import { Card, SectionHeading, Button } from '../../components/admin/ui';
@@ -19,6 +19,7 @@ export default function SaleExports({ sale, role }) {
   const printUrl = (kind) => siteUrl(site.slug, `/admin/sales/${sale.id}/print/${kind}`);
   const grower = useMemo(() => aggregateGrower(orders), [orders]);
   const pickupCount = useMemo(() => groupPickup(orders).length, [orders]);
+  const signCount = useMemo(() => signOrders(orders).length, [orders]);
   const [copied, setCopied] = useState(false);
 
   function downloadCsv() {
@@ -112,6 +113,21 @@ export default function SaleExports({ sale, role }) {
           disabled={pickupCount === 0}
         >
           Print pickup list
+        </Button>
+      </Card>
+
+      <Card>
+        <SectionHeading>Name signs</SectionHeading>
+        <p style={{ color: colors.textMuted, fontSize: size.fontSm, marginTop: 0 }}>
+          One large sign per order to stand with its plants, two to a page ({signCount} signs).
+          Collected orders are left out.
+        </p>
+        <Button
+          variant="muted"
+          onClick={() => window.open(printUrl('signs'), '_blank')}
+          disabled={signCount === 0}
+        >
+          Print name signs
         </Button>
       </Card>
     </>

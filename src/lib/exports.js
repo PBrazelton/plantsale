@@ -78,6 +78,11 @@ export function pasteText(result) {
     .join('\n');
 }
 
+/** Name signs: one per paid order that still has plants to collect. */
+export function signOrders(orders) {
+  return groupPickup(orders).filter(o => o.status === 'paid' && o.items.some(i => i.pack_qty > 0));
+}
+
 /** Pickup list: exportable orders sorted by customer name, items + total. */
 export function groupPickup(orders) {
   return exportableOrders(orders)

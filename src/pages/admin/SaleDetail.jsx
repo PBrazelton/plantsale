@@ -1,4 +1,5 @@
 import SaleRefunds from './SaleRefunds';
+import { ORDER_FILTERS, filterOrders } from '../../lib/orderFilter';
 import { pickupText } from '../../lib/sale';
 import { useMemo, useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
@@ -350,11 +351,30 @@ function AddPlantsPicker({ addable, onAdd }) {
 
 function OrdersTab({ role, saleId, canSeePII, canManage }) {
   const { data: orders, loading, refresh, error } = useOrders({ role, saleId });
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const shown = useMemo(() => filterOrders(orders, { search, status }), [orders, search, status]);
+  const filtering = search.trim() !== '' || status !== 'all';
   return (
     <Card>
       <SectionHeading>Orders ({orders.length})</SectionHeading>
       {error && <ErrorBox>{error.message}</ErrorBox>}
-      <OrderList orders={orders} loading={loading} canSeePII={canSeePII} canManage={canManage} onChanged={refresh} emptyText="No orders for this sale yet." />
+      {orders.length > 0 && <>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <TextInput type="search" aria-label="Search orders" value={search} onChange={e => setSearch(e.target.value)}
+            placeholder={canSeePII ? 'Name, label, email, phone, order # or plant' : 'Order # or plant'}
+            style={{ flex: '3 1 240px', width: 'auto', minWidth: 0, minHeight: size.touchMin }} />
+          <Select aria-label="Filter by status" value={status} onChange={e => setStatus(e.target.value)}
+            style={{ flex: '1 1 180px', width: 'auto', minHeight: size.touchMin }}>
+            {ORDER_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </Select>
+        </div>
+        <p role="status" style={{ color: colors.textMuted, fontSize: size.fontBase }}>
+          {filtering && <>Showing {shown.length} of {orders.length}</>}
+        </p>
+      </>}
+      <OrderList orders={shown} loading={loading} canSeePII={canSeePII} canManage={canManage} onChanged={refresh}
+        emptyText={filtering ? 'No orders match. Try a different search or status.' : 'No orders for this sale yet.'} />
     </Card>
   );
 }
