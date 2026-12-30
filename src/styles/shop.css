@@ -102,3 +102,12 @@ body { margin: 0; }
   .market .search-tools input { font-size: 16px; }
   .plant-intro strong { font-size: 19px; }
 }
+.minimum-notice {
+  flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: #f7e6e6; color: #702b2b; border-radius: 6px; padding: 8px 12px; font-size: 15px;
+}
+.minimum-notice span { flex: 1 1 100%; }
+.minimum-notice button {
+  min-height: 48px; padding: 4px 14px; border: 1px solid currentColor; border-radius: 6px;
+  background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer;
+}

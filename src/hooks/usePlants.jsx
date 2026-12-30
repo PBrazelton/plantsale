@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { useCurrentSale } from './useCurrentSale';
+import { saleMinimum } from '../lib/cart';
 import { categoryMatch, parseSunSoil, bloomToSeasons, heightToBuckets } from '../lib/helpers';
 
 // v3 category codes → display names. Storefront components use the
@@ -32,7 +33,7 @@ function projectSalePlant(row, sale) {
     // Legacy display fields
     id: plant.id,
     sale_plant_id: row.id,
-    minimum: (plant.is_jumbo ? sale.jumbo_min : sale.regular_min) ?? 1,
+    minimum: saleMinimum(plant, sale),
     name: legacyName,
     common_name: plant.common_name,
     botanical_name: plant.botanical_name,

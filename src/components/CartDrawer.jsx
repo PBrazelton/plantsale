@@ -1,4 +1,5 @@
 import Quantity from './Quantity';
+import MinimumNotice from './MinimumNotice';
 
 export default function CartDrawer({ items, onAdd }) {
   return <div style={{ padding:'0 16px' }}>
@@ -8,7 +9,9 @@ export default function CartDrawer({ items, onAdd }) {
           <strong>{item.commonName || item.name}</strong>
           <small>{item.quantity} × ${item.price.toFixed(2)} · ${(item.price * item.quantity).toFixed(2)}</small>
         </div>
-        <Quantity item={item} qty={item.quantity} onAdd={onAdd} />
+        {item.quantity < item.minimum
+          ? <MinimumNotice item={item} onAdd={onAdd} />
+          : <Quantity item={item} qty={item.quantity} onAdd={onAdd} />}
       </div>
     ))}
   </div>;

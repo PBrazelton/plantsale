@@ -1,6 +1,7 @@
 import { pickupText, saleTotal } from '../lib/sale';
 import { dollars } from '../lib/exports';
-import { canOrder } from '../lib/cart';
+import { belowMinimum, canOrder, minimumReason } from '../lib/cart';
+import MinimumNotice from '../components/MinimumNotice';
 import { fingerprint } from '../api/payments';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +11,7 @@ import { useSite } from '../contexts/SiteContext';
 import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 export default function Checkout() {
-  const { cartItems, cartTotal, cartCount, clearCart } = useCart();
+  const { cartItems, cartTotal, cartCount, addToCart, clearCart } = useCart();
   const { sale, loading: saleLoading } = useCurrentSale();
   const { site } = useSite();
   const navigate = useNavigate();
@@ -69,6 +70,7 @@ export default function Checkout() {
     );
   }
 
+  const short = belowMinimum(cartItems);
   const amounts = saleTotal(Math.round(cartTotal * 100), sale);
   async function handleSubmit(e) {
     e.preventDefault();
@@ -82,6 +84,8 @@ export default function Checkout() {
       setError(`"${missingLine.name}" can't be ordered — reopen the cart and re-add it.`);
       return;
     }
+
+    if (short.length) return;
 
     setLoading(true);
     setError(null);
@@ -182,7 +186,7 @@ export default function Checkout() {
           <div
             key={item.salePlantId}
             style={{
-              display: 'flex',
+              display: 'flex', flexWrap: 'wrap', gap: '4px 12px',
               justifyContent: 'space-between',
               padding: '8px 0',
               borderBottom: `1px dashed ${colors.borderLight}`,
@@ -194,6 +198,7 @@ export default function Checkout() {
             <span style={{ fontWeight: 600 }}>
               ${(item.price * item.quantity).toFixed(2)}
             </span>
+            <MinimumNotice item={item} onAdd={addToCart} />
           </div>
         ))}
         {amounts.tax + amounts.service > 0 && [
@@ -233,6 +238,9 @@ export default function Checkout() {
           <label>Pickup label (optional)<input type="text" placeholder="e.g. School garden" maxLength={80} value={label} onChange={e => setLabel(e.target.value)} style={inputStyle} /></label>
           <div>Placing several orders? Add a label so volunteers can pack each one separately.</div>
         </div>
+        {short.length > 0 && <p id="checkout-short">
+          <b>Some plants are below the minimum. Add more or remove them above to continue.</b> {minimumReason(sale)}
+        </p>}
         {error && (
           <div role="alert" style={{ padding: '12px 14px', marginBottom: 16, background: '#F7E6E6', color: '#8A3A3A', borderRadius: size.radius, fontSize: size.fontSm }}>
             {error}
@@ -240,7 +248,8 @@ export default function Checkout() {
         )}
         <button
           type="submit"
-          disabled={loading || saleLoading || !sale}
+          disabled={loading || saleLoading || !sale || short.length > 0}
+          aria-describedby={short.length > 0 ? 'checkout-short' : undefined}
           style={{
             ...btnReset,
             width: '100%',
@@ -251,7 +260,7 @@ export default function Checkout() {
             fontSize: size.fontLg,
             fontWeight: 700,
             cursor: loading ? 'wait' : 'pointer',
-            opacity: loading ? 0.7 : 1,
+            opacity: loading || short.length > 0 ? 0.6 : 1,
             letterSpacing: '0.03em',
           }}
         >
