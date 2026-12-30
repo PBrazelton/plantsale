@@ -5,7 +5,7 @@ import SearchBar from '../components/SearchBar';
 import FilterBar from '../components/FilterBar';
 import PlantGrid from '../components/PlantGrid';
 import CartBar from '../components/CartBar';
-import { canOrder, groupSizes } from '../lib/cart';
+import { canOrder, groupSizes, minimumReason } from '../lib/cart';
 import { useCart } from '../hooks/useCart';
 import { usePlants } from '../hooks/usePlants';
 import { useSite } from '../contexts/SiteContext';
@@ -79,6 +79,7 @@ export default function Shop() {
           {loading ? 'Loading plants…' : !sale ? 'No current sale' : <>
             <strong>{groups.length} {groups.length === 1 ? 'variety' : 'varieties'}</strong>
             {checkoutEnabled && <> · Minimum {sale.regular_min} regular or {sale.jumbo_min} jumbo each</>}
+            {checkoutEnabled && minimumReason(sale) && <div>{minimumReason(sale)}</div>}
           </>}
           {(activeFilterCount > 0 || search) && <div><button onClick={() => {
             setCategory('All Plants'); setFilters(DEFAULT_FILTERS); setSearch('');
