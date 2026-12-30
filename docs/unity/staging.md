@@ -2,6 +2,14 @@
 
 Use a separate staging Supabase project, Stripe sandbox and test inboxes. Keep real values out of Git, chat, screenshots and the volunteer email. A Cloudflare login, Supabase password and database connection string are never required by the application.
 
+## Quick path for a new staging project
+
+1. Create an empty Supabase project. Under Authentication → Users add one confirmed user. That user becomes the site owner.
+2. Run [staging-setup.sql](../../drafts/staging-setup.sql) in the SQL Editor. It applies every migration, creates the Unity site, loads the 2027 draft catalog and opens the sale with rehearsal dates. It refuses to run on a database that already has tables. Regenerate it with `node scripts/staging-sql.mjs` after any migration or catalog change.
+3. Put the project URL and publishable key in `.env.staging`. Both are public.
+4. Build with `npm run build:staging`, then deploy with `npx wrangler deploy`. In Workers Builds use the same two commands and the staging branch. That build targets the `plantsale-staging` Worker and keeps live payments off. `npm run build` still targets the original Worker.
+5. Add the private settings from section 2 below to `plantsale-staging`.
+
 ## 1. Public build settings
 
 Open [Cloudflare](https://dash.cloudflare.com/) → Workers & Pages → your staging Worker → Settings → Build → Build variables and secrets. If building locally instead, put these in the ignored `.env.local` file beside package.json **before** running `npm run build`. Changing these values requires a rebuild.

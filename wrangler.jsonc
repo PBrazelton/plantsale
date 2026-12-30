@@ -9,5 +9,14 @@
   },
   "assets": {
     "not_found_handling": "single-page-application"
+  },
+  "env": {
+    "staging": {
+      "name": "plantsale-staging",
+      "vars": {
+        "ALLOW_LIVE": "false",
+        "ALLOW_LIVE_REFUNDS": "false"
+      }
+    }
   }
 }

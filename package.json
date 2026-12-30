@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:staging": "vite build --mode staging",
     "lint": "eslint .",
     "preview": "vite preview",
     "deploy": "vite build && wrangler deploy",
+    "deploy:staging": "npm run build:staging && wrangler deploy",
     "ingest": "node scripts/ingest-library.mjs",
     "migrate:v3": "node scripts/migrate-to-v3.mjs",
     "db:rebuild": "supabase db reset && npm run ingest && npm run migrate:v3",
