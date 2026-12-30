@@ -252,7 +252,7 @@ function ResultCard({ plant, qty, onQty, onRemove }) {
             marginTop: 2,
           }}
         >
-          {type} {color ? `\u00B7 ${color}` : ''} {plant.bloom_months ? `\u00B7 ${expandBloom(plant.bloom_months)}` : ''}
+          {type} {color ? `\u00B7 ${color}` : ''} {expandBloom(plant.bloom_months) ? `\u00B7 ${expandBloom(plant.bloom_months)}` : ''}
         </div>
       </div>
       <div style={{ textAlign: 'right', flexShrink: 0 }}>

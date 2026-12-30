@@ -10,7 +10,7 @@
  * 6. Pollinator bonus (0-5 pts)
  */
 
-import { parseSunSoil } from './helpers';
+import { parseSunSoil } from './helpers.js';
 
 // =============================================
 // Parsing utilities

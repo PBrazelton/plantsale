@@ -1,24 +1,11 @@
-import { COLOR_HEX } from './constants';
+import { COLOR_HEX } from './constants.js';
+import { parseBloomMonths } from './plantScoring.js';
 
+/** Bloom code to a range: JAS is Jul–Sep and ASO is Aug–Oct. Unreadable codes show nothing. */
 export function expandBloom(b) {
-  if (!b) return '';
-  const m = { A: 'Apr', M: 'May', S: 'Sep', O: 'Oct', N: 'Nov' };
-  const mo = [];
-  let j = 0;
-  for (const c of b.split('')) {
-    if (c === 'J') {
-      j++;
-      mo.push(j === 1 ? 'Jun' : 'Jul');
-    } else {
-      j = 0;
-      if (m[c]) mo.push(m[c]);
-    }
-  }
-  return mo.length === 0
-    ? b
-    : mo.length === 1
-      ? mo[0]
-      : `${mo[0]}\u2013${mo[mo.length - 1]}`;
+  if (!/^[AMJSO]+$/.test(b || '')) return '';
+  const months = [...parseBloomMonths(b)];
+  return months.length > 1 ? `${months[0]}\u2013${months.at(-1)}` : months[0] ?? '';
 }
 
 export function expandSoil(s) {
