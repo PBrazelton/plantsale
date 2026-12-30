@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import CartDrawer from './CartDrawer';
 import CartRecommendations from './CartRecommendations';
+import { belowMinimum } from '../lib/cart';
 import { fonts, colors, size, btnReset } from '../lib/tokens';
 
 const noiseTexture = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E")`;
@@ -14,6 +15,7 @@ export default function CartBar({ catalog }) {
 
   if (cartCount === 0) return null;
 
+  const short = belowMinimum(cartItems).length;
   const drawerItems = cartItems.map((item) => ({ ...item }));
 
   return (
@@ -94,7 +96,12 @@ export default function CartBar({ catalog }) {
 
       {showCart && (
         <div style={{ padding: '0 20px 16px' }}>
+          {short > 0 && <p id="cart-short" style={{ color: colors.textCream, fontFamily: fonts.body, fontSize: size.fontBase, margin: '0 0 10px' }}>
+            Fix the {short === 1 ? 'plant' : `${short} plants`} below the minimum to check out.
+          </p>}
           <button
+            disabled={short > 0}
+            aria-describedby={short > 0 ? 'cart-short' : undefined}
             onClick={() => { window.scrollTo(0, 0); navigate('/checkout'); }}
             style={{
               ...btnReset,
@@ -106,6 +113,8 @@ export default function CartBar({ catalog }) {
               fontSize: size.fontLg,
               fontWeight: 700,
               letterSpacing: '0.03em',
+              opacity: short > 0 ? 0.5 : 1,
+              cursor: short > 0 ? 'not-allowed' : 'pointer',
               boxShadow: `2px 2px 0 ${colors.blackAlpha(0.2)}`,
             }}
           >

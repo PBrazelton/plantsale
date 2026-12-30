@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
-import {changeQuantity,canOrder} from '../src/lib/cart.js';
+import {changeQuantity,canOrder,withSaleMinimums,belowMinimum,minimumReason} from '../src/lib/cart.js';
 import {aggregateGrower,growerCsv,pasteText,groupPickup} from '../src/lib/exports.js';
 import {sessionForm,verifyStripe,stripeChange} from '../src/api/payments.js';
 import worker,{validCart} from '../src/api/index.js';
@@ -19,6 +19,23 @@ test('independent sizes, single additions, drawer removal and minimums',()=>{
   cart = changeQuantity(cart,cart.jum,-1);
   assert.deepEqual(Object.keys(cart),['reg']);
   assert.equal(changeQuantity({}, {...regular, minimum:1},1).reg.quantity,1);
+});
+test('saved carts follow the current sale minimum without changing quantities',()=>{
+  const sale={regular_min:3,jumbo_min:1,regular_pack:9,jumbo_pack:4};
+  const line=(salePlantId,quantity,commonName,rest)=>({salePlantId,name:commonName,commonName,price:2,quantity,minimum:1,...rest});
+  const saved={
+    a:line('a',2,'Aster'), b:line('b',1,'Aster JUMBO'), c:line('c',3,'Lupine',{is_jumbo:false}),
+    d:line('d',1,'Lupine',{is_jumbo:true}),
+  };
+  const cart=withSaleMinimums(saved,sale);
+  assert.deepEqual(Object.values(cart).map(i=>[i.quantity,i.minimum]),[[2,3],[1,1],[3,3],[1,1]]);
+  assert.deepEqual(belowMinimum(Object.values(cart)).map(i=>i.salePlantId),['a']);
+  assert.equal(changeQuantity(cart,cart.a,1).a.quantity,3);
+  assert.equal(changeQuantity(cart,cart.a,-2).a,undefined);
+  assert.deepEqual(belowMinimum(Object.values(withSaleMinimums(cart,{...sale,regular_min:1}))),[]);
+  assert.match(minimumReason(sale),/9 regular or 4 jumbo/);
+  assert.equal(minimumReason({regular_min:1,jumbo_min:1,regular_pack:9,jumbo_pack:4}),null);
+  assert.equal(minimumReason({regular_min:3,jumbo_min:1,regular_pack:1,jumbo_pack:1}),null);
 });
 test('round once per variety, leave pickup exact and exclude unpaid/cancelled/refunded',()=>{
   const order = (status,n,price)=>({status,order_items:[

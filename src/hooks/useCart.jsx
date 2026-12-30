@@ -1,4 +1,4 @@
-import { changeQuantity } from '../lib/cart';
+import { changeQuantity, withSaleMinimums } from '../lib/cart';
 import { useCurrentSale } from './useCurrentSale';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useSite } from '../contexts/SiteContext';
@@ -18,14 +18,15 @@ export function CartProvider({ children }) {
   const { site } = useSite();
   const { sale } = useCurrentSale();
   const key = `cart-v2:${site?.id}:${sale?.id}`;
-  return <SaleCart key={key} storageKey={key}>{children}</SaleCart>;
+  return <SaleCart key={key} storageKey={key} sale={sale}>{children}</SaleCart>;
 }
 
-function SaleCart({ children, storageKey }) {
-  const [cart, setCart] = useState(() => loadCart(storageKey));
+function SaleCart({ children, storageKey, sale }) {
+  const [saved, setCart] = useState(() => loadCart(storageKey));
+  const cart = useMemo(() => withSaleMinimums(saved, sale), [saved, sale]);
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(cart));
-  }, [storageKey, cart]);
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  }, [storageKey, saved]);
 
   const addToCart = useCallback((plant, delta) => {
     setCart(prev => changeQuantity(prev, plant, delta));
