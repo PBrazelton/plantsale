@@ -56,7 +56,7 @@ export function dollars(cents) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-function csvCell(value) {
+export function csvCell(value) {
   const s = String(value).replace(/^[=+@-]/, "'$&");
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

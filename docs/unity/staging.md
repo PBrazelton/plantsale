@@ -48,6 +48,12 @@ https://YOUR-STAGING-WORKER.workers.dev/api/stripe-webhook?site_id=REPLACE_WITH_
 
 Subscribe to `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `refund.created`, `refund.updated` and `refund.failed`. Webhook signatures and payment metadata must match this site. The Stripe test environment can still send **real email** via Resend. Use controlled test addresses only.
 
+## 3. Buyer email
+
+Apply `20270101000000_buyer_emails.sql` before deploying the matching code. Pickup updates, reminders and receipts share the same `from` address and `RESEND_API_KEY`. Replies go to the site's contact email. The hourly cron trigger in `wrangler.jsonc` sends reminders and retries, and does nothing until the key is set. It runs on Cloudflare only, so a Render host sends updates but no reminders or hourly retries.
+
+Once the key is set, this sends **real email** to every paid order on the site, including staging orders. Place staging orders with test inboxes you control. [Resend's free plan](https://resend.com/docs/knowledge-base/account-quotas-and-limits) allows 100 emails per UTC day, receipts included. Anything refused over that limit is retried hourly.
+
 ## Alternatives
 
 - With Render, use the staging web service → Environment → Environment Variables for the same names. Rebuild after changing build values. Only the three VITE variables can be public.
