@@ -7,6 +7,10 @@
   "observability": {
     "enabled": true
   },
+  // Pickup reminders and email retries. Does nothing without RESEND_API_KEY.
+  "triggers": {
+    "crons": ["7 * * * *"]
+  },
   "assets": {
     "not_found_handling": "single-page-application"
   }

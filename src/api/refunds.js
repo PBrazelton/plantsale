@@ -1,3 +1,4 @@
+import { siteAdmin } from './auth.js';
 import { dollars } from '../lib/exports.js';
 
 const safeRetry = since => Date.now() - Date.parse(since) < 23 * 3600000;
@@ -19,17 +20,10 @@ export function refundMode(config, env) {
 // One approved order per request bounds Worker subrequests. An interrupted
 // browser can resume from the persisted history, including any missed email.
 export async function refundRequest(request, db, configs, env) {
-  const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
-  if (!token) return bad('Sign in again.',401);
-  const {data,error} = await db.auth.getUser(token);
-  if (error || !data?.user?.id) return bad('Sign in again.',401);
-  const body = await request.json().catch(()=>null);
-  if (!uuid.test(body?.site_id) || !uuid.test(body.sale_id) ||
-      (body.job_id != null && !uuid.test(body.job_id))) return bad('Invalid refund request.',400);
+  const {denied,body} = await siteAdmin(request,db);
+  if (denied) return denied;
+  if (body.job_id != null && !uuid.test(body.job_id)) return bad('Invalid refund request.',400);
   const site = body.site_id;
-  const member = await read(db.from('site_members').select('role')
-    .eq('site_id',site).eq('user_id',data.user.id).maybeSingle());
-  if (!['owner','admin'].includes(member?.role)) return bad('Admin access required.',403);
   const config = configs[site];
   const mode = refundMode(config,env);
   if (!mode) return bad('Refunds are disabled. Check the Stripe account settings.',503);

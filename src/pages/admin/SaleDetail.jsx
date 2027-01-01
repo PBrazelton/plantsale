@@ -1,5 +1,6 @@
 import SaleRefunds from './SaleRefunds';
 import { pickupText } from '../../lib/sale';
+import { pickupDetails } from '../../lib/buyers';
 import { useMemo, useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useSale, ALLOWED_TRANSITIONS } from '../../hooks/useSale';
@@ -11,6 +12,7 @@ import { fonts, colors, size, btnReset } from '../../lib/tokens';
 import { Card, SectionHeading, Badge, Button, ErrorBox, ConfirmDialog, Field, TextInput, TextArea, Select } from '../../components/admin/ui';
 import OrderList from '../../components/admin/OrderList';
 import SaleExports from './SaleExports';
+import SaleEmails from './SaleEmails';
 
 // Plain-language labels + confirmation copy per transition target.
 const TRANSITION_COPY = {
@@ -107,7 +109,7 @@ export default function SaleDetail() {
 
       {/* Exports are owner/admin-only per the capability matrix. */}
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 16 }}>
-        {['plants', 'orders', ...(canManage ? ['refunds', 'exports'] : []), 'details'].map(t => (
+        {['plants', 'orders', ...(canManage ? ['refunds', 'exports', 'emails'] : []), 'details'].map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -141,7 +143,8 @@ export default function SaleDetail() {
       {tab === 'orders' && <OrdersTab role={role} saleId={id} canSeePII={canSeePII} canManage={canManage} />}
       {tab === 'refunds' && canManage && <SaleRefunds key={sale.id} sale={sale} role={role} refreshSale={refresh} />}
       {tab === 'exports' && canManage && <SaleExports sale={sale} role={role} />}
-      {tab === 'details' && <DetailsTab sale={sale} canManage={canManage} updateSale={updateSale} />}
+      {tab === 'emails' && canManage && <SaleEmails key={sale.id} sale={sale} role={role} updateSale={updateSale} refreshSale={refresh} />}
+      {tab === 'details' && <DetailsTab sale={sale} canManage={canManage} updateSale={updateSale} onEmailBuyers={() => setTab('emails')} />}
 
       <ConfirmDialog
         open={!!confirmTarget}
@@ -368,7 +371,7 @@ function toLocalInput(iso) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-function DetailsTab({ sale, canManage, updateSale }) {
+function DetailsTab({ sale, canManage, updateSale, onEmailBuyers }) {
   const [form, setForm] = useState({
     regular_min: sale.regular_min, jumbo_min: sale.jumbo_min,
     regular_pack: sale.regular_pack, jumbo_pack: sale.jumbo_pack,
@@ -389,6 +392,7 @@ function DetailsTab({ sale, canManage, updateSale }) {
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pickupChanged, setPickupChanged] = useState(false);
   const isDraft = sale.status === 'draft';
 
   const set = (k) => (e) => { setForm(f => ({ ...f, [k]: e.target.value })); setSaved(false); };
@@ -396,6 +400,7 @@ function DetailsTab({ sale, canManage, updateSale }) {
   async function handleSave() {
     setSaving(true);
     setError(null);
+    const before = pickupDetails(sale);
     if ([form.tax, form.service].some(rate => !/^\d+(\.\d{1,3})?$/.test(rate) || Number(rate)>100)) {
       setError('Use percentages from 0 to 100 with at most three decimal places.');
       setSaving(false);
@@ -411,7 +416,7 @@ function DetailsTab({ sale, canManage, updateSale }) {
       setSaving(false);
       return;
     }
-    const { error } = await updateSale({
+    const changes = {
       regular_min: Number(form.regular_min), jumbo_min: Number(form.jumbo_min),
       regular_pack: Number(form.regular_pack), jumbo_pack: Number(form.jumbo_pack),
       checkout_mode: form.checkout_mode,
@@ -428,10 +433,14 @@ function DetailsTab({ sale, canManage, updateSale }) {
       pickup_info: form.pickupInfo.trim() || null,
       grower_name: form.growerName.trim() || null,
       grower_notes: form.growerNotes.trim() || null,
-    });
+    };
+    const { error } = await updateSale(changes);
     setSaving(false);
     if (error) setError(error.message);
-    else setSaved(true);
+    else {
+      setSaved(true);
+      if (['open', 'closed', 'fulfilling'].includes(sale.status) && pickupDetails(changes) !== before) setPickupChanged(true);
+    }
   }
 
   if (!canManage) {
@@ -457,7 +466,7 @@ function DetailsTab({ sale, canManage, updateSale }) {
       <Field label="Tentative pickup window"><TextInput value={form.estimate} placeholder="June 2027" onChange={set('estimate')} /></Field>
       <Field label="Confirmed pickup start (replaces estimate)"><TextInput type="datetime-local" value={form.pickupAt} onChange={set('pickupAt')} /></Field>
       <Field label="Pickup end (optional)"><TextInput type="datetime-local" value={form.pickupEnd} onChange={set('pickupEnd')} /></Field>
-      <p>After confirming pickup, email existing buyers separately. Saving updates the site and new receipts.</p>
+      <p>Saving updates the site and new receipts. To tell existing buyers, use the Emails tab.</p>
       <Field label="Pickup location"><TextInput value={form.pickupLocation} onChange={set('pickupLocation')} required={!isDraft} /></Field>
       <Field label="Pickup info shown to buyers (optional)"><TextArea value={form.pickupInfo} onChange={set('pickupInfo')} /></Field>
       <Field label="Checkout">
@@ -489,6 +498,10 @@ function DetailsTab({ sale, canManage, updateSale }) {
         <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save details'}</Button>
         {saved && <span style={{ color: colors.forest, fontSize: size.fontSm }}>Saved ✓</span>}
       </div>
+      {pickupChanged && <div role="status" style={{ marginTop: 14 }}>
+        <p>The pickup details changed. Existing buyers have not been told.</p>
+        <Button onClick={onEmailBuyers}>Review an email to buyers</Button>
+      </div>}
     </Card>
   );
 }

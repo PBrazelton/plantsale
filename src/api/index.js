@@ -1,3 +1,4 @@
+import { noticeRequest, runNotices } from './notices.js';
 import { refundRequest, refundEvent } from './refunds.js';
 import { pickupText } from '../lib/sale.js';
 import { dollars } from '../lib/exports.js';
@@ -23,6 +24,7 @@ export default {
       // Server-only allowlist keyed by immutable site UUID, never a caller-supplied merchant.
       const configs = JSON.parse(env.SALE_ACCOUNTS || '{}');
       if (url.pathname === '/api/refund-job') return await refundRequest(request,db,configs,env);
+      if (url.pathname === '/api/pickup-email') return await noticeRequest(request,db,configs,env);
       if (url.pathname === '/api/stripe-webhook') {
         const site = url.searchParams.get('site_id');
         if (!uuid.test(site) || !configs[site]) return fail('Unknown account');
@@ -43,8 +45,16 @@ export default {
       return await checkout(db, configs, env, body);
     } catch {
       if (url.pathname === '/api/refund-job') return fail('Check refund history, then resume the same batch.',503);
+      if (url.pathname === '/api/pickup-email') return fail('Could not confirm the email. Check the history below before sending again.',503);
       return fail('Unable to confirm checkout. Retry with the same cart.',503);
     }
+  },
+
+  // Hourly, from the cron trigger in wrangler.jsonc.
+  async scheduled(event, env) {
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.RESEND_API_KEY) return;
+    const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false}});
+    await runNotices(db, JSON.parse(env.SALE_ACCOUNTS || '{}'), env);
   },
 };
 
